@@ -95,7 +95,7 @@
           "approx": true,
           "lat": 31.723,
           "lng": 35.206,
-          "place": "Bir el Qutt, near Bethlehem",
+          "place": "Bir el Qutt, near Bethlehem, Palestine",
           "description": "Asomtavruli mosaic inscriptions from a Georgian monastery of Saint Theodore, excavated in 1952; the first two, dated to about 430, are the oldest known Georgian inscriptions. One names Maruan, the lay name of Peter the Iberian.",
           "sources": ["wp-bir-el-qutt", "wp-kartvelian"]
         },
@@ -133,7 +133,7 @@
           "sources": ["wp-georgian", "wp-georgian-scripts", "wp-old-georgian"]
         },
         {
-          "text": "The oldest Georgian writing lies outside Georgia. In 1952 the archaeologist Virgilio Corbo excavated a Georgian monastery at Bir el Qutt, between Jerusalem and Bethlehem, whose mosaic floor carries Asomtavruli inscriptions; the first two, dated to 430, ask Christ and Saint Theodore for mercy on named Georgians, one of them probably Peter the Iberian under his lay name, Maruan. Inside Georgia, the oldest securely dated records are the inscriptions of the Bolnisi Sioni basilica, from 493/494.",
+          "text": "The oldest Georgian writing lies outside Georgia. In 1952 the archaeologist Virgilio Corbo excavated a Georgian monastery at Bir el Qutt, between Jerusalem and Bethlehem in Palestine, whose mosaic floor carries Asomtavruli inscriptions; the first two, dated to 430, ask Christ and Saint Theodore for mercy on named Georgians, one of them probably Peter the Iberian under his lay name, Maruan. Inside Georgia, the oldest securely dated records are the inscriptions of the Bolnisi Sioni basilica, from 493/494.",
           "sources": ["wp-bir-el-qutt", "wp-bolnisi", "wp-kartvelian"]
         },
         {

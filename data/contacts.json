@@ -23,6 +23,7 @@
  {"from": "persian", "to": "urdu", "year": 1200, "kind": "words", "claim": "urdu#story:0", "quote": "draws formal vocabulary from Persian and Arabic", "named": "Persian"},
  {"from": "old-khmer", "to": "thai", "year": 1292, "kind": "script", "claim": "old-khmer#story:1", "quote": "that script in turn became the basis of the Thai and Lao scripts", "named": "Thai"},
  {"from": "old-khmer", "to": "lao", "year": 1354, "kind": "script", "claim": "old-khmer#story:1", "quote": "that script in turn became the basis of the Thai and Lao scripts", "named": "Lao"},
+ {"from": "ottoman-turkish", "to": "palestinian-arabic", "year": 1500, "kind": "influence", "claim": "palestinian-arabic#story:1", "quote": "In the early modern period they were influenced by Turkish and various European languages", "named": "Turkish"},
  {"from": "portuguese", "to": "late-middle-japanese", "year": 1550, "kind": "words", "claim": "late-middle-japanese#story:1", "quote": "Portuguese missionaries arrived in the mid-16th century, and with them came the first European loanwords, such as pan 'bread' and tabako 'tobacco'", "named": "Portuguese"},
  {"from": "classical-arabic", "to": "swahili", "year": 1711, "kind": "words", "claim": "swahili#story:0", "quote": "about 40% of its vocabulary consists of Arabic loanwords", "named": "Arabic"},
  {"from": "portuguese", "to": "swahili", "year": 1711, "kind": "words", "claim": "swahili#story:0", "quote": "about 40% of its vocabulary consists of Arabic loanwords, alongside words from Portuguese, English and German", "named": "Portuguese"},

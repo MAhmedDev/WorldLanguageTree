@@ -512,14 +512,13 @@
    ]
   },
   "modern-world#beat:hebrew-revival": {
-   "hash": "18f1bc60b8c7010b",
-   "verdict": "corrected",
+   "hash": "efff85d174262843",
+   "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Eliezer_Ben-Yehuda",
-    "https://en.wikipedia.org/wiki/Language_death",
-    "https://www.nationalgeographic.com/history/article/hebrew-wasnt-spoken-for-2000-years-heres-how-it-was-revived"
+    "https://en.wikipedia.org/wiki/Language_death"
    ],
-   "note": "'Only Hebrew' -> 'entirely in Hebrew'; 'only case' now hedged as 'often cited' (Wikipedia language death/revival wording)."
+   "note": "1881 move was to Ottoman-ruled Jerusalem ('Immigration to Ottoman Palestine'); rest supported."
   },
   "modern-world#beat:hangul-official": {
    "hash": "347456ff963d5365",
@@ -568,6 +567,6 @@
    "note": "10,000/1,000-speaker figures could not be confirmed from a UN source; replaced with UNESCO 40% of 6,700 languages threatened."
   }
  },
- "verifiedAt": "2026-12-27T01:08:40.371Z",
+ "verifiedAt": "2026-12-27T01:32:12.833Z",
  "verifier": "verifier-story"
 }

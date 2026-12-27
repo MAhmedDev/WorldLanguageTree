@@ -818,12 +818,15 @@
    ]
   },
   "old-aramaic#attestation:tel-dan-stele": {
-   "hash": "959de9c5a32441a1",
+   "hash": "fc0d7c8ab66b825c",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Tel_Dan_stele",
-    "https://en.wikipedia.org/wiki/Tel_Dan"
-   ]
+    "https://en.wikipedia.org/wiki/Tel_Dan",
+    "https://en.wikipedia.org/wiki/Palestine_(region)",
+    "https://en.wikipedia.org/wiki/Paulet%E2%80%93Newcombe_Agreement"
+   ],
+   "note": "Tel Dan lies within Mandatory Palestine (far north, near the Syrian/Lebanese border); 1993 find and 9th c. BCE date hold."
   },
   "old-aramaic#scripts": {
    "hash": "265b1f9c52230620",
@@ -984,47 +987,55 @@
    ]
   },
   "biblical-hebrew#homeland": {
-   "hash": "9ae420064f66b2c8",
+   "hash": "65801c5def0d500b",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Biblical_Hebrew",
-    "https://en.wikipedia.org/wiki/Jerusalem"
-   ]
+    "https://en.wikipedia.org/wiki/Jerusalem",
+    "https://en.wikipedia.org/wiki/Palestine_(region)"
+   ],
+   "note": "Jerusalem point is in Palestine; label names both ancient kingdoms and the region."
   },
   "biblical-hebrew#attestation:khirbet-qeiyafa-ostracon": {
-   "hash": "49c5d29306970d5a",
+   "hash": "e07f3ae56fcebacf",
    "verdict": "verified",
    "evidence": [
-    "https://en.wikipedia.org/wiki/Biblical_Hebrew",
     "https://en.wikipedia.org/wiki/Khirbet_Qeiyafa_ostracon",
-    "https://en.wikipedia.org/wiki/Khirbet_Qeiyafa"
-   ]
+    "https://en.wikipedia.org/wiki/Khirbet_Qeiyafa",
+    "https://en.wikipedia.org/wiki/Biblical_Hebrew",
+    "https://en.wikipedia.org/wiki/Palestine_(region)"
+   ],
+   "note": "Elah Valley site is within Palestine; 2008, five ink lines, 10th c. BCE hold."
   },
   "biblical-hebrew#attestation:gezer-calendar": {
-   "hash": "fa3470e4e19ba329",
+   "hash": "8250d6d02de8d7f6",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Gezer_calendar",
-    "https://en.wikipedia.org/wiki/Gezer"
-   ]
+    "https://en.wikipedia.org/wiki/Gezer",
+    "https://en.wikipedia.org/wiki/Palestine_(region)"
+   ],
+   "note": "Gezer is within Palestine; rest unchanged and supported."
   },
   "biblical-hebrew#attestation:siloam-inscription": {
-   "hash": "47a551ada510c920",
-   "verdict": "corrected",
+   "hash": "3de92f8df7490949",
+   "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Siloam_inscription",
     "https://en.wikipedia.org/wiki/Gihon_Spring",
     "https://en.wikipedia.org/wiki/Pool_of_Siloam"
    ],
-   "note": "Coordinates checked against the Gihon Spring and Pool of Siloam (the tunnel runs between them); added sources."
+   "note": "Jerusalem, within Palestine; rest supported."
   },
   "biblical-hebrew#attestation:dead-sea-scrolls": {
-   "hash": "b1f063622ebf579c",
+   "hash": "e1e5159116f6c889",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Dead_Sea_Scrolls",
-    "https://en.wikipedia.org/wiki/Qumran"
-   ]
+    "https://en.wikipedia.org/wiki/Qumran",
+    "https://en.wikipedia.org/wiki/Palestine_(region)"
+   ],
+   "note": "Qumran (today West Bank) was within Mandatory Palestine; dates hold."
   },
   "biblical-hebrew#scripts": {
    "hash": "8c169defa3a41e3e",
@@ -1035,12 +1046,14 @@
    ]
   },
   "biblical-hebrew#story:0": {
-   "hash": "0f34ea6c6138eee7",
+   "hash": "fa33675ae939d327",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Biblical_Hebrew",
-    "https://en.wikipedia.org/wiki/Siloam_inscription"
-   ]
+    "https://en.wikipedia.org/wiki/Siloam_inscription",
+    "https://en.wikipedia.org/wiki/Palestine_(region)"
+   ],
+   "note": "'in Palestine' is a geographic statement, not a claim about contemporary usage; rest supported."
   },
   "biblical-hebrew#story:1": {
    "hash": "68107a2aa33b4d7e",
@@ -1128,12 +1141,14 @@
    ]
   },
   "arabic#attestation:en-avdat-poem": {
-   "hash": "118a4ca92ec7ea5a",
+   "hash": "1a2a29facf9c28f5",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Arabic",
-    "https://en.wikipedia.org/wiki/Avdat"
-   ]
+    "https://en.wikipedia.org/wiki/Avdat",
+    "https://en.wikipedia.org/wiki/Negev"
+   ],
+   "note": "Avdat in the Negev was within Mandatory Palestine (Avdat article: 'southern Palestine')."
   },
   "arabic#scripts": {
    "hash": "93e01d7b86b7270c",
@@ -1157,12 +1172,15 @@
    ]
   },
   "arabic#story:1": {
-   "hash": "b87d84b4c9674c82",
+   "hash": "ee5fbd86d214e50a",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Arabic",
-    "https://en.wikipedia.org/wiki/Namara_inscription"
-   ]
+    "https://en.wikipedia.org/wiki/Namara_inscription",
+    "https://en.wikipedia.org/wiki/Avdat",
+    "https://en.wikipedia.org/wiki/Negev"
+   ],
+   "note": "En Avdat/Negev within southern Palestine; Namara 328 CE, southern Syria hold."
   },
   "arabic#note:0": {
    "hash": "3d50d97a9536f167",
@@ -1807,8 +1825,109 @@
     "https://en.wikipedia.org/wiki/Hausa_language",
     "https://en.wikipedia.org/wiki/Ajami_script"
    ]
+  },
+  "palestinian-arabic#identity": {
+   "hash": "7eef0b3173b191fc",
+   "verdict": "verified",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Palestinian_Arabic",
+    "https://ich.unesco.org/en/RL/palestinian-hikaye-00124",
+    "https://glottolog.org/resource/languoid/id/sout3123",
+    "https://ar.wikipedia.org/wiki/لهجة_فلسطينية"
+   ],
+   "note": "Glottolog has no exact entry: sout3123 South Levantine Arabic lists \"Palestinian Arabic\" as an alternate name but also \"Palestinian-Jordanian Arabic\" and covers Jordan, so null kept."
+  },
+  "palestinian-arabic#period": {
+   "hash": "af2203add3701e0e",
+   "verdict": "verified",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Palestinian_Arabic",
+    "https://en.wikipedia.org/wiki/Jewish_Palestinian_Aramaic"
+   ]
+  },
+  "palestinian-arabic#homeland": {
+   "hash": "322bd5dca0643bce",
+   "verdict": "verified",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Palestinian_Arabic",
+    "https://en.wikipedia.org/wiki/Nablus"
+   ]
+  },
+  "palestinian-arabic#attestation:dalman-jerusalem": {
+   "hash": "c5f2d707a43dc113",
+   "verdict": "verified",
+   "evidence": [
+    "https://archive.org/details/palstinischerdi01dalmgoog",
+    "https://archive.org/metadata/palstinischerdi01dalmgoog",
+    "https://en.wikipedia.org/wiki/Gustaf_Dalman"
+   ],
+   "note": "Checked against the preface and printed p.165 of the scan."
+  },
+  "palestinian-arabic#attestation:dalman-nazareth": {
+   "hash": "e787e3bfd06203cf",
+   "verdict": "verified",
+   "evidence": [
+    "https://archive.org/details/palstinischerdi01dalmgoog",
+    "https://archive.org/metadata/palstinischerdi01dalmgoog",
+    "https://en.wikipedia.org/wiki/Nazareth"
+   ],
+   "note": "Preface (p. VIII) names Elisabeth Bender and Nazareth."
+  },
+  "palestinian-arabic#scripts": {
+   "hash": "e0c14a09137bcdf9",
+   "verdict": "verified",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Palestinian_Arabic"
+   ]
+  },
+  "palestinian-arabic#speakers": {
+   "hash": "0fc57ddca713a1bd",
+   "verdict": "verified",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Palestinian_Arabic",
+    "https://joshuaproject.net/people_groups/14276"
+   ],
+   "note": "Wikipedia infobox 6.53 million (2023-2024, citing Ethnologue apc, which refused the fetch: 403). Joshua Project West Bank/Gaza plus Israel is 6.67 million people, same order; it excludes diaspora."
+  },
+  "palestinian-arabic#story:0": {
+   "hash": "c3e2a8f61ae41421",
+   "verdict": "verified",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Palestinian_Arabic",
+    "https://gu-clasp.github.io/events/seminars/2019-02-13/Kathrein-Abu-Kwaik,-Lexical.html"
+   ]
+  },
+  "palestinian-arabic#story:1": {
+   "hash": "43cf51ed4c92d5a2",
+   "verdict": "verified",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Palestinian_Arabic",
+    "https://en.wikipedia.org/wiki/Jewish_Palestinian_Aramaic"
+   ]
+  },
+  "palestinian-arabic#story:2": {
+   "hash": "1e6db36b00c06416",
+   "verdict": "verified",
+   "evidence": [
+    "https://archive.org/details/palstinischerdi01dalmgoog",
+    "https://en.wikipedia.org/wiki/Gustaf_Dalman",
+    "https://ich.unesco.org/en/RL/palestinian-hikaye-00124",
+    "https://en.wikipedia.org/wiki/Palestinian_hikaye",
+    "https://en.wikipedia.org/wiki/Speak,_Bird,_Speak_Again",
+    "https://publishing.cdlib.org/ucpressebooks/view?docId=ft4s2005r4"
+   ]
+  },
+  "palestinian-arabic#work:dove-of-the-valley": {
+   "hash": "82656d5412276822",
+   "verdict": "corrected",
+   "evidence": [
+    "https://archive.org/details/palstinischerdi01dalmgoog",
+    "https://archive.org/metadata/palstinischerdi01dalmgoog",
+    "https://en.wikipedia.org/wiki/Gustaf_Dalman"
+   ],
+   "note": "Letters and diacritics match printed p.165 (PDF p.211). \"Hush him\" was not supported: Dalman leaves the word (\"Halilī ihm\") and glosses it as a pet word for small children; now \"Sing halilī to him\", gloss added to significance. Author \"of Jerusalem\" changed to \"in Jerusalem\" as printed."
   }
  },
- "verifiedAt": "2026-11-23T20:48:15.822Z",
+ "verifiedAt": "2026-12-27T01:32:11.624Z",
  "verifier": "verifier-near-east"
 }

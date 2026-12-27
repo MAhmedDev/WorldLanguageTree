@@ -37,11 +37,13 @@
    ]
   },
   "classical-armenian#attestation:jerusalem-mosaic": {
-   "hash": "580bd984cb9b511c",
+   "hash": "f71a88d840d734f1",
    "verdict": "verified",
    "evidence": [
-    "https://en.wikipedia.org/wiki/Armenian_alphabet"
-   ]
+    "https://en.wikipedia.org/wiki/Armenian_alphabet",
+    "https://en.wikipedia.org/wiki/Palestine_(region)"
+   ],
+   "note": "Jerusalem is within Palestine; mid-6th century mosaic, earliest known use outside Armenia holds."
   },
   "classical-armenian#attestation:narekavank": {
    "hash": "3cd627f859ca8f20",
@@ -179,6 +181,6 @@
    ]
   }
  },
- "verifiedAt": "2026-11-23T20:55:02.028Z",
+ "verifiedAt": "2026-12-27T01:32:11.964Z",
  "verifier": "auditor-east-ie"
 }

@@ -72,12 +72,13 @@
    ]
   },
   "old-georgian#attestation:bir-el-qutt-inscriptions": {
-   "hash": "b45795dc98218924",
+   "hash": "5eb56eba29441d2b",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Bir_el_Qutt_inscriptions",
     "https://en.wikipedia.org/wiki/Kartvelian_languages"
-   ]
+   ],
+   "note": "Site 2 km north of Bethlehem, within Palestine; rest supported."
   },
   "old-georgian#attestation:bolnisi-sioni-inscriptions": {
    "hash": "f44536f94063f4be",
@@ -113,13 +114,14 @@
    "note": "\"Most scholars date\" changed to \"Scholars most probably place\" per Georgian scripts article."
   },
   "old-georgian#story:1": {
-   "hash": "b5b0d9c3778a0614",
+   "hash": "40b8c23c774aa7b6",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Bir_el_Qutt_inscriptions",
     "https://en.wikipedia.org/wiki/Bolnisi_inscriptions",
     "https://en.wikipedia.org/wiki/Kartvelian_languages"
-   ]
+   ],
+   "note": "Location wording accurate; Corbo 1952, 430, Bolnisi 493/494 hold."
   },
   "old-georgian#story:2": {
    "hash": "263992bc4a7c2864",
@@ -210,6 +212,6 @@
    "note": "Softened \"definitive work\" to \"major work\"; added English Wikisource source confirming Wardrop opening wording."
   }
  },
- "verifiedAt": "2026-11-23T20:33:50.430Z",
+ "verifiedAt": "2026-12-27T01:32:12.462Z",
  "verifier": "verifier-near-east"
 }

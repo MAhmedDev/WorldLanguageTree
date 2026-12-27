@@ -970,6 +970,56 @@
       "title": "Nile Delta (Wikipedia)",
       "url": "https://en.wikipedia.org/wiki/Nile_Delta",
       "publisher": "Wikipedia"
+    },
+    {
+      "id": "wp-palestinian-arabic",
+      "title": "Palestinian Arabic (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Palestinian_Arabic",
+      "publisher": "Wikipedia"
+    },
+    {
+      "id": "wp-hikaye",
+      "title": "Palestinian hikaye (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Palestinian_hikaye",
+      "publisher": "Wikipedia"
+    },
+    {
+      "id": "unesco-hikaye",
+      "title": "Palestinian Hikaye (Representative List of the Intangible Cultural Heritage of Humanity)",
+      "url": "https://ich.unesco.org/en/RL/palestinian-hikaye-00124",
+      "publisher": "UNESCO"
+    },
+    {
+      "id": "wp-speak-bird",
+      "title": "Speak, Bird, Speak Again (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Speak,_Bird,_Speak_Again",
+      "publisher": "Wikipedia"
+    },
+    {
+      "id": "wp-dalman",
+      "title": "Gustaf Dalman (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Gustaf_Dalman",
+      "publisher": "Wikipedia"
+    },
+    {
+      "id": "dalman-diwan",
+      "title": "Palästinischer Diwan: als Beitrag zur Volkskunde Palästinas",
+      "author": "Gustaf Dalman",
+      "year": 1901,
+      "publisher": "J. C. Hinrichs, Leipzig (Internet Archive)",
+      "url": "https://archive.org/details/palstinischerdi01dalmgoog"
+    },
+    {
+      "id": "wp-nablus",
+      "title": "Nablus (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Nablus",
+      "publisher": "Wikipedia"
+    },
+    {
+      "id": "wp-nazareth",
+      "title": "Nazareth (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Nazareth",
+      "publisher": "Wikipedia"
     }
   ],
   "languoids": [
@@ -2102,7 +2152,7 @@
           "approx": true,
           "lat": 33.249,
           "lng": 35.652,
-          "place": "Tel Dan, northern Israel",
+          "place": "Tel Dan, northern Palestine",
           "description": "The Tel Dan Stele, an Old Aramaic inscription in the Phoenician script generally dated to the 9th century BCE, was found in 1993; it is one of the earliest extra-biblical references to a Davidic dynasty.",
           "sources": [
             "wp-tel-dan-stele",
@@ -2352,7 +2402,7 @@
           "approx": true,
           "lat": 31.69639,
           "lng": 34.95722,
-          "place": "Khirbet Qeiyafa",
+          "place": "Khirbet Qeiyafa, Palestine",
           "description": "A potsherd with five lines of ink text in the Proto-Canaanite alphabet, found in 2008 and dated to the 10th century BCE, is described in the Biblical Hebrew article as the earliest Hebrew writing yet discovered.",
           "sources": [
             "wp-biblical-hebrew",
@@ -2366,7 +2416,7 @@
           "approx": true,
           "lat": 31.859,
           "lng": 34.919,
-          "place": "Gezer",
+          "place": "Gezer, Palestine",
           "description": "A small limestone tablet found by R. A. S. Macalister in 1908 and commonly dated to the 10th century BCE; scholars are divided over whether its language is Phoenician or a northern dialect of Hebrew.",
           "sources": [
             "wp-gezer-calendar",
@@ -2379,7 +2429,7 @@
           "approx": true,
           "lat": 31.7727,
           "lng": 35.2357,
-          "place": "Siloam tunnel, City of David, Jerusalem",
+          "place": "Siloam tunnel, City of David, Jerusalem, Palestine",
           "description": "The Siloam inscription records the cutting of the water tunnel from the Gihon Spring; dated to the 8th century BCE by its script, it is among the oldest extant Hebrew records in the Paleo-Hebrew alphabet.",
           "sources": [
             "wp-siloam",
@@ -2393,7 +2443,7 @@
           "approx": true,
           "lat": 31.74083,
           "lng": 35.45861,
-          "place": "Qumran Caves, Dead Sea",
+          "place": "Qumran Caves, Dead Sea, Palestine",
           "description": "The Dead Sea Scrolls, found between 1946 and 1956 and dating from the 3rd century BCE to the 1st century CE, include the oldest surviving manuscripts of entire books later included in the Hebrew Bible.",
           "sources": [
             "wp-dss",
@@ -2403,7 +2453,7 @@
       ],
       "story": [
         {
-          "text": "Biblical Hebrew, also called Classical Hebrew, is the ancient form of Hebrew spoken by the Israelites west of the Jordan. The Hebrew Bible never calls it 'Hebrew': it is 'the language of Canaan' or 'Judean'. Paleo-Hebrew is attested in inscriptions from about the 10th century BCE, when it was almost identical to Phoenician and other Canaanite languages. The Siloam inscription, carved in a water tunnel in Jerusalem's City of David in the 8th century BCE, is among the oldest Hebrew records.",
+          "text": "Biblical Hebrew, also called Classical Hebrew, is the ancient form of Hebrew spoken by the Israelites in Palestine, west of the Jordan. The Hebrew Bible never calls it 'Hebrew': it is 'the language of Canaan' or 'Judean'. Paleo-Hebrew is attested in inscriptions from about the 10th century BCE, when it was almost identical to Phoenician and other Canaanite languages. The Siloam inscription, carved in a water tunnel in Jerusalem's City of David in the 8th century BCE, is among the oldest Hebrew records.",
           "sources": [
             "wp-biblical-hebrew",
             "wp-siloam"
@@ -2466,7 +2516,7 @@
       "homeland": {
         "lat": 31.77889,
         "lng": 35.22556,
-        "label": "Kingdoms of Israel and Judah (point: Jerusalem)",
+        "label": "Kingdoms of Israel and Judah, Palestine (point: Jerusalem)",
         "sources": [
           "wp-biblical-hebrew",
           "wp-jerusalem"
@@ -2575,7 +2625,7 @@
           "approx": true,
           "lat": 30.794,
           "lng": 34.773,
-          "place": "En Avdat (Avdat), Negev",
+          "place": "En Avdat (Avdat), Negev, Palestine",
           "description": "Three lines of poetry by a man named Garm(')allāhe, dated to around 125 CE, are the earliest continuous Arabic text in an ancestor of the modern Arabic script.",
           "sources": [
             "wp-arabic",
@@ -2591,7 +2641,7 @@
           ]
         },
         {
-          "text": "The Safaitic and Hismaic inscriptions of north-western Arabia are considered early forms of Arabic, or Old Arabic. The earliest continuous Arabic text in an ancestor of the Arabic script is a three-line poem from En Avdat in the Negev, dated to around 125 CE, followed by the Namara inscription of 328 CE, the epitaph of the Lakhmid king Imru' al-Qays, found in southern Syria.",
+          "text": "The Safaitic and Hismaic inscriptions of north-western Arabia are considered early forms of Arabic, or Old Arabic. The earliest continuous Arabic text in an ancestor of the Arabic script is a three-line poem from En Avdat in the Negev, in southern Palestine, dated to around 125 CE, followed by the Namara inscription of 328 CE, the epitaph of the Lakhmid king Imru' al-Qays, found in southern Syria.",
           "sources": [
             "wp-arabic",
             "wp-namara"
@@ -2883,6 +2933,131 @@
         ],
         "sources": [
           "wp-egyptian-arabic"
+        ]
+      }
+    },
+    {
+      "attestations": [
+        {
+          "id": "dalman-jerusalem",
+          "year": 1900,
+          "approx": true,
+          "lat": 31.778,
+          "lng": 35.225,
+          "place": "Jerusalem, Palestine",
+          "description": "Village songs from the country around Jerusalem, lullabies among them, given to Gustaf Dalman by a woman named Zmikna and printed in his Palästinischer Diwan (1901).",
+          "sources": [
+            "dalman-diwan",
+            "wp-dalman"
+          ]
+        },
+        {
+          "id": "dalman-nazareth",
+          "year": 1900,
+          "approx": true,
+          "lat": 32.702,
+          "lng": 35.2978,
+          "place": "Nazareth, Palestine",
+          "description": "Songs from the Nazareth area, sent to Gustaf Dalman by Elisabeth Bender for the same collection.",
+          "sources": [
+            "dalman-diwan",
+            "wp-nazareth"
+          ]
+        }
+      ],
+      "story": [
+        {
+          "text": "Palestinian Arabic is the everyday speech of Palestinians, in their homeland and across the diaspora. It is a chain of closely related dialects within Levantine Arabic. People tell town speech, called madani, from village speech, called fallahi, and from the speech of the Bedouin. One sound gives much away: the old q has become a catch in the throat in the cities, while in the countryside it is heard in other ways, k among them. Comparative studies place Palestinian among the spoken forms of Arabic closest to Modern Standard Arabic.",
+          "sources": [
+            "wp-palestinian-arabic"
+          ]
+        },
+        {
+          "text": "Before they took up Arabic, from the seventh century onwards, most people in Palestine spoke varieties of Aramaic, and the Hellenised elite used Koine Greek. The change probably came in several waves. The dialects still carry layers of the languages spoken there before: Canaanite, Hebrew, Aramaic, Persian, Greek and Latin. In the early modern period they were influenced by Turkish and various European languages, and since 1948 by Modern Hebrew.",
+          "sources": [
+            "wp-palestinian-arabic"
+          ]
+        },
+        {
+          "text": "In 1899 and 1900 the German scholar Gustaf Dalman collected Palestinian songs. In Jerusalem a woman named Zmikna, a patient in a home for people with leprosy, gave him songs from the villages around the city, and among them are lullabies. Stories live in the same speech. The hikaye is a tale told by women, mostly older women, in fallahi or madani, and UNESCO inscribed it on its list of intangible heritage in 2008. Ibrahim Muhawi and Sharif Kanaana published 45 of these folk tales in Speak, Bird, Speak Again in 1989.",
+          "sources": [
+            "dalman-diwan",
+            "wp-dalman",
+            "unesco-hikaye",
+            "wp-hikaye",
+            "wp-speak-bird"
+          ]
+        }
+      ],
+      "works": [
+        {
+          "id": "dove-of-the-valley",
+          "title": "O dove of the valley",
+          "titleOriginal": "Jā ḥamāmt ilwādi",
+          "author": "Traditional, given by Zmikna in Jerusalem",
+          "date": "recorded 1899–1900",
+          "year": 1900,
+          "significance": "A lullaby from the villages around Jerusalem, printed in 1901 in Gustaf Dalman's collection of Palestinian folk songs with the Arabic in transcription and a German translation. Dalman notes that halilī is a pet word for small children.",
+          "original": "Jā ḥamāmt ilwādi\nhāti-nnōm lil’ulādi\nhalilīlu jā ḥamāmt ilbustān\nhāti-nnōm lanna‘sān\nhalilīlu jā ḥamāmi\nufeḍīli rīschik ‘alēh",
+          "originalScript": "Latn",
+          "translation": "O dove of the valley,\nbring sleep to my little child!\nSing halilī to him, O dove of the garden,\nbring sleep to the sleepy one!\nSing halilī to him, O dove,\nand spread your feathers wide over him for me!",
+          "translator": "World Language Tree (literal)",
+          "translationKind": "project-literal",
+          "license": "public-domain",
+          "fullTextUrl": "https://archive.org/details/palstinischerdi01dalmgoog",
+          "sources": [
+            "dalman-diwan"
+          ]
+        }
+      ],
+      "notes": [],
+      "id": "palestinian-arabic",
+      "name": "Palestinian Arabic",
+      "nativeName": "اللهجة الفلسطينية",
+      "nativeScript": "Arab",
+      "glottocode": null,
+      "parent": "arabic",
+      "kind": "language",
+      "status": "living",
+      "sources": [
+        "wp-palestinian-arabic",
+        "unesco-hikaye"
+      ],
+      "period": {
+        "from": 650,
+        "to": null,
+        "approx": true,
+        "note": "People in Palestine adopted Arabic from the seventh century onwards, probably in several waves.",
+        "sources": [
+          "wp-palestinian-arabic"
+        ]
+      },
+      "homeland": {
+        "lat": 32.2211,
+        "lng": 35.2608,
+        "label": "Palestine (point: Nablus)",
+        "sources": [
+          "wp-palestinian-arabic",
+          "wp-nablus"
+        ]
+      },
+      "speakers": {
+        "count": 6500000,
+        "year": 2024,
+        "scope": "L1",
+        "sources": [
+          "wp-palestinian-arabic"
+        ]
+      },
+      "scripts": {
+        "list": [
+          {
+            "name": "Arabic",
+            "code": "Arab"
+          }
+        ],
+        "sources": [
+          "wp-palestinian-arabic"
         ]
       }
     },
