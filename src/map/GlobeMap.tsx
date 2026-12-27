@@ -4,12 +4,13 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useAtlas } from "../state/atlas.tsx";
 import { aliveAt, ancestors } from "../data/model.ts";
-import { buildStyle } from "./style.ts";
+import { CONTACT_GOLD, buildStyle } from "./style.ts";
 import { fontFor } from "../lib/scripts.ts";
-import { COLUMNS_MIN, RIDE_MS, cardColumn, quoteColumn } from "../story/cinematic.ts";
+import { COLUMNS_MIN, RIDE_MS, ageLight, cardColumn, quoteColumn } from "../story/cinematic.ts";
+import { isFinale } from "../story/finale.ts";
 import { pickSpecimen } from "../story/Specimen.tsx";
 import { speechProgress } from "../lib/narrator.ts";
-import { frameCamera, pointAlong, travelPath, type LngLat } from "./travel.ts";
+import { frameCamera, outlineRadius, pointAlong, travelPath, type LngLat } from "./travel.ts";
 import { IconButton } from "../ui/Icon.tsx";
 
 const INTERACTIVE = ["presence-core", "presence-glow"];
@@ -36,6 +37,8 @@ export function GlobeMap() {
   let guided = false;
   /** plain mirror: the story is open, told as one continuous shot (see story/cinematic.ts) */
   let cinematic = false;
+  /** plain mirror: the closing view, every language and every thread at once */
+  let finale = false;
   /** the reader has taken the camera: no drifting until the story next moves it */
   let yielded = false;
   /** arcs (indices) whose light is running */
@@ -81,7 +84,23 @@ export function GlobeMap() {
       if (e.originalEvent) released();
     });
     m.on("zoom", () => setZoom(m.getZoom()));
+    // sunlight and shadow, fixed in space: the world turns through them. Under the labels, over the map.
+    const shade = document.createElement("div");
+    shade.className = "globe-shade";
+    m.getCanvas().after(shade);
+    const light = () => {
+      const c = m.getCenter();
+      const p = m.project(c);
+      const fov = (m.getVerticalFieldOfView() * Math.PI) / 180;
+      const r = outlineRadius(m.getZoom(), c.lat, m.getContainer().clientHeight / 2 / Math.tan(fov / 2));
+      shade.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${(r / 500).toFixed(4)})`;
+      // a tilted globe has another outline, and close up there is no edge left to shade
+      shade.style.opacity = String(Math.max(0, 1 - m.getPitch() / 25) * Math.max(0, Math.min(1, 5 - m.getZoom())));
+    };
+    light();
+    m.on("resize", light);
     m.on("move", () => {
+      light();
       declutter();
       // the stars lie far behind the globe: they shift a little as it turns (sine, so no seam at 180°)
       if (stars && !reducedMotion) {
@@ -136,9 +155,9 @@ export function GlobeMap() {
     const spin = (t: number) => {
       const dt = t - last;
       last = t;
-      if (!reducedMotion && !guided && !userActive && !m.isMoving() && t - idleSince > 4000 && m.getZoom() < 3) {
+      if (!reducedMotion && (finale ? !yielded && !m.isMoving() : !guided && !userActive && !m.isMoving() && t - idleSince > 4000 && m.getZoom() < 3)) {
         const c = m.getCenter();
-        m.jumpTo({ center: [c.lng + dt * 0.0016, c.lat] });
+        m.jumpTo({ center: [c.lng + dt * (finale ? 0.006 : 0.0016), c.lat] });
       }
       if (ride) step(m, t);
       else if (cinematic) drift(m);
@@ -180,10 +199,10 @@ export function GlobeMap() {
       if (!source) return;
       litAt = t;
       dark = !on.length;
-      const TAIL = 24;
+      const TAIL = finale ? 10 : 24;
       const features = on.flatMap((i, n) => {
         const head = ((t / 3600 + n * 0.37) % 1) * 1.25; // the overshoot lets the tail arrive
-        const color = atlas.colors.get(A[i].rootId) ?? "#e8c170";
+        const color = A[i].kind === "contact" ? CONTACT_GOLD : (atlas.colors.get(A[i].rootId) ?? "#e8c170");
         // a molten-gold head, cooling into the family's own colour
         return Array.from({ length: TAIL }, (_, k) => ({ at: head - k * 0.012, a: (1 - k / TAIL) ** 1.5, hot: k < 5 }))
           .filter(p => p.at >= 0 && p.at <= 1)
@@ -255,14 +274,18 @@ export function GlobeMap() {
   };
   const syncFlags = (m: maplibregl.Map, sel: string, hov: string, spot: Set<string>) => {
     const on = spot.size > 0;
-    const flags = (languoid: string) => ({
-      sel: languoid === sel ? 1 : 0,
-      hov: languoid === hov ? 1 : 0,
-      foc: on && spot.has(languoid) ? 1 : 0,
-      rec: on && !spot.has(languoid) ? 1 : 0
-    });
+    // a thread of contact belongs to both its ends
+    const flags = (languoid: string, giver?: string) => {
+      const lit = spot.has(languoid) || (!!giver && spot.has(giver));
+      return {
+        sel: languoid === sel || giver === sel ? 1 : 0,
+        hov: languoid === hov || giver === hov ? 1 : 0,
+        foc: on && lit ? 1 : 0,
+        rec: on && !lit ? 1 : 0
+      };
+    };
     for (let i = 0; i < P.length; i++) put(m, "presence", i, pState[i], flags(P[i].languoid));
-    for (let i = 0; i < A.length; i++) put(m, "arcs", i, aState[i], flags(A[i].languoid));
+    for (let i = 0; i < A.length; i++) put(m, "arcs", i, aState[i], flags(A[i].languoid, A[i].giver));
   };
 
   // year → map, coalesced to one sync per animation frame
@@ -288,16 +311,32 @@ export function GlobeMap() {
       hov: state.hovered ?? "",
       on: !!(state.story || state.journey),
       cine: !!state.story,
+      end: isFinale(atlas, state.story),
       ids: [...state.spotlight]
     }),
-    ({ m, sel, hov, on, cine, ids }) => {
+    ({ m, sel, hov, on, cine, end, ids }) => {
       guided = on;
       cinematic = cine;
-      lit = A.flatMap((a, i) => (ids.includes(a.languoid) ? [i] : []));
+      finale = end;
+      lit = A.flatMap((a, i) => ((end ? a.kind === "contact" : ids.includes(a.languoid) || (!!a.giver && ids.includes(a.giver))) ? [i] : []));
       if (!m) return;
       // guided modes spotlight their languoids; otherwise a selection lights its path to the roots
       const spot = on ? ids : sel ? [sel, ...ancestors(atlas, sel).map(a => a.l.id)] : [];
+      // at the end nothing recedes: the threads of contact are lit and every family shines
       syncFlags(m, sel, hov, new Set(spot));
+      if (end) for (const i of lit) put(m, "arcs", i, aState[i], { foc: 1 });
+    }
+  );
+
+  // the light of the age
+  createEffect(
+    () => ({ m: map(), light: ageLight(state.story?.chapter) }),
+    ({ m, light }) => {
+      if (!m) return;
+      m.setPaintProperty("ocean", "background-color", light.ocean);
+      m.setPaintProperty("land", "fill-color", light.land);
+      m.setPaintProperty("coast", "line-color", light.coast);
+      m.setPaintProperty("coast", "line-opacity", light.shine);
     }
   );
 
@@ -315,7 +354,7 @@ export function GlobeMap() {
       // on a phone the page is a bottom sheet, so the globe uses the space above it
       const left = dock;
       const sheet = !wide && state.selected ? (state.sheetFull ? h - 70 : h * 0.46 + 110) : 0;
-      const bottom = Math.max(sheet, isGuided ? (wide ? 330 : Math.min(h * 0.62, 420)) : wide ? 130 : 120);
+      const bottom = Math.max(sheet, isGuided ? (wide ? 330 : Math.min(h * 0.64, 452)) : wide ? 130 : 120);
       const beat = state.story ? atlas.story?.chapters[state.story.chapter]?.beats[state.story.beat] : undefined;
       // (a short, narrow screen has no room for it: global.css hides it there too)
       const quoted = !!beat && !state.selected && (window.innerWidth >= COLUMNS_MIN || h > 740) && !!pickSpecimen(atlas, beat);

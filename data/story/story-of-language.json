@@ -395,7 +395,7 @@
       "to": -3400,
       "intro": [
         {
-          "text": "No one wrote anything down in this age, so there are no texts to read. What we know comes from comparison. Linguists line up words and sounds in living languages, work backwards, and reconstruct the speech that must have come before. The result is called a proto-language, and it is a careful hypothesis, not a recording.",
+          "text": "Listen first to the silence. People are speaking, and every word vanishes as it is said, because no one in this age writes anything down. What we know comes from comparison. Linguists line up words and sounds in living languages, work backwards, and reconstruct the speech that must have come before. They call the result a proto-language. It is a careful hypothesis, not a recording.",
           "sources": [
             "pie"
           ]
@@ -496,7 +496,7 @@
       "to": -1500,
       "intro": [
         {
-          "text": "Writing appears at the end of the fourth millennium BCE. At Uruk, in southern Mesopotamia, clay tablets with pictographs date from about 3300 BCE. Egyptian hieroglyphs on tags from Abydos are carbon-dated to about 3400 to 3200 BCE. For the first time, the traces of a language survive as objects you can hold.",
+          "text": "A mark is pressed into wet clay. The clay dries, and the mark outlives the hand that made it. At Uruk, in southern Mesopotamia, tablets with pictographs date from about 3300 BCE. Egyptian hieroglyphs on tags from Abydos are carbon-dated to about 3400 to 3200 BCE. For the first time, the traces of a language survive as objects you can hold.",
           "sources": [
             "cuneiform",
             "hieroglyphs"
@@ -608,7 +608,7 @@
       "to": -500,
       "intro": [
         {
-          "text": "Around 1400 BCE the scribes of Ugarit, on the Syrian coast, begin writing with an alphabet of cuneiform letters, thirty in its long form. Later, the Phoenicians' twenty-two letters were carried around the Mediterranean by merchants. The idea was simple: one symbol for one sound.",
+          "text": "Around 1400 BCE the scribes of Ugarit, on the Syrian coast, begin writing with an alphabet of cuneiform letters, thirty in its long form. Later come the Phoenicians' twenty-two letters. Merchants carry them around the Mediterranean, along with everything else they trade. The idea is light enough to take anywhere: one symbol for one sound.",
           "sources": [
             "ugaritic",
             "phoenician"
@@ -733,7 +733,7 @@
       "to": 500,
       "intro": [
         {
-          "text": "Alexander's armies leave a common Greek behind them, spoken from Ptolemaic Egypt to Seleucid Mesopotamia. Rome, expanding from the Tiber, brings Latin across the Italian peninsula and then through an empire that reaches its peak under Trajan, about 117 CE. Two languages of power now overlap around the Mediterranean.",
+          "text": "Armies pass, and a language stays behind. Alexander's soldiers leave a common Greek, spoken from Ptolemaic Egypt to Seleucid Mesopotamia. And Rome, expanding from the Tiber, brings Latin across the Italian peninsula and through an empire that reaches its peak under Trajan, about 117 CE. Around the Mediterranean, two languages of power now overlap.",
           "sources": [
             "koine",
             "latin"
@@ -855,7 +855,7 @@
       "to": 1500,
       "intro": [
         {
-          "text": "Religions now carry languages farther than before. After 622, Arab armies take Egypt (639 to 642), Persia and North Africa, and cross into Iberia in 711. Classical Arabic, the language of the Quran, becomes the learned and liturgical language of a vast region, and by the ninth century mastering it is required to rise in society.",
+          "text": "Words of faith now carry languages farther than before. After 622, Arab armies take Egypt (639 to 642), Persia and North Africa, and cross into Iberia in 711. With them goes Classical Arabic, the language of the Quran. It becomes the learned and liturgical language of a vast region, and by the ninth century anyone who hopes to rise in society has to master it.",
           "sources": [
             "muslim-conquests",
             "classical-arabic"
@@ -980,7 +980,7 @@
       "to": 1800,
       "intro": [
         {
-          "text": "Around 1440 Johannes Gutenberg combines movable type with the screw press. By 1500 about 270 European cities have print shops, and books increasingly appear in local vernaculars rather than Latin. Printing helps fix their spelling and syntax, and two historians argue it did more than any other factor to build national languages.",
+          "text": "Metal letters, and a screw press. Around 1440 Johannes Gutenberg brings them together, and a page can be made again and again. By 1500 about 270 European cities have print shops, and more and more books speak in local vernaculars rather than Latin. Printing helps fix their spelling and syntax, and two historians argue it did more than any other factor to build national languages.",
           "sources": [
             "printing"
           ]
@@ -1122,7 +1122,7 @@
           ]
         },
         {
-          "text": "The same forces threaten small languages. The United Nations has named 2022 to 2032 the International Decade of Indigenous Languages, because many of them are no longer being passed on. Speakers, schools and governments are working to bring some of them back.",
+          "text": "The same forces threaten small languages. Many Indigenous languages are no longer being passed on, and when that stops, a language falls quiet. The United Nations has named 2022 to 2032 the International Decade of Indigenous Languages. And all the while, speakers, schools and governments are working to bring some of them back.",
           "sources": [
             "unesco-decade",
             "language-death"

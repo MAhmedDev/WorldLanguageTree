@@ -26,6 +26,7 @@ Read `node_modules/solid-js/skills/solid-2.0/SKILL.md` before writing components
 - Every fact cites sources. Claims are hashed (`src/data/claims.ts`), so editing a claim invalidates its verification.
 - UI copy must not introduce new factual claims. Facts shown in the UI come from verified data. Generic orientation labels (era names on the time river) are the only exception.
 - The map draws only sourced points (homeland, attestations, Glottolog centres) and arcs between them. Never add invented territories.
+- Threads of contact (`data/contacts.json`) are what one language gave another. Each must quote a verified story paragraph word for word and name the partner; `src/data/contacts.ts` enforces it. They are gold, and are never family links.
 - Families are never joined to each other (no "Altaic" or "Nostratic" links); debates go in `notes`.
 
 ## Layout

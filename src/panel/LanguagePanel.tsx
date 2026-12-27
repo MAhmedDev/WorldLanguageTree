@@ -122,6 +122,14 @@ function PanelBody(props: { node: AtlasNode }) {
   const color = () => atlas.colors.get(props.node.rootId) ?? "#e8c170";
   const lineage = () => ancestors(atlas, props.node.l.id);
   const kids = () => props.node.children.map(c => atlas.nodes.get(c)!).filter(Boolean);
+  /** what this language gave to others, and what it took in */
+  const shared = () =>
+    atlas.contacts
+      .filter(c => c.from === props.node.l.id || c.to === props.node.l.id)
+      .map(c => {
+        const gave = c.from === props.node.l.id;
+        return { c, gave, other: atlas.nodes.get(gave ? c.to : c.from)! };
+      });
   const statusLabel = () => (props.node.l.kind === "proto" ? "Reconstructed" : props.node.l.kind === "group" ? "Branch" : props.node.l.status === "living" ? "Living" : props.node.l.status === "classical" ? "Classical · in use" : "Extinct");
 
   return (
@@ -242,6 +250,30 @@ function PanelBody(props: { node: AtlasNode }) {
             </For>
           </section>
         </details>
+      </Show>
+
+      <Show when={shared().length}>
+        <section class="section shared">
+          <h3>Shared with</h3>
+          <ul>
+            <For each={shared()}>
+              {s => (
+                <li>
+                  <button class="chip chip-btn" onClick={() => actions.visit(s.other.l.id)}>
+                    {s.other.l.name}
+                  </button>
+                  <small>
+                    {s.c.kind} {s.gave ? "given" : "received"}
+                  </small>
+                  <p>
+                    “{s.c.quote}”
+                    <ClaimMark status={atlas.nodes.get(s.c.claim.split("#")[0])?.claims.get(s.c.claim)?.status} />
+                  </p>
+                </li>
+              )}
+            </For>
+          </ul>
+        </section>
       </Show>
 
       <Show when={props.node.l.attestations.length}>

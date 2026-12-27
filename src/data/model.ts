@@ -4,6 +4,7 @@
  */
 import type { FamilyFile, Journey, Languoid, Source, Story, VerificationFile } from "./schema.ts";
 import { languoidClaims, hashClaim, journeyClaims, storyClaims } from "./claims.ts";
+import { contactId, contactIssues, type Contact } from "./contacts.ts";
 import { PRESENT } from "../lib/years.ts";
 
 export type ClaimStatus = "verified" | "unverified" | "stale" | "rejected";
@@ -40,7 +41,10 @@ export interface PresencePoint {
 export interface Arc {
   id: string;
   languoid: string;
-  kind: "lineage" | "spread";
+  /** contact: something passed between two languages (never a family link) */
+  kind: "lineage" | "spread" | "contact";
+  /** contact only: the language that gave; `languoid` is the one that received */
+  giver?: string;
   from: number;
   coords: [number, number][];
   rootId: string;
@@ -51,6 +55,7 @@ export interface Atlas {
   roots: string[];
   presence: PresencePoint[];
   arcs: Arc[];
+  contacts: Contact[];
   journeys: Journey[];
   journeyClaims: Map<string, { status: ClaimStatus; evidence: string[] }>;
   story: Story | null;
@@ -88,6 +93,7 @@ export function buildAtlas(input: {
   stories?: { key: string; data: Story }[];
   verifications?: { key: string; data: VerificationFile }[];
   glottolog?: Atlas["glottolog"];
+  contacts?: Contact[];
 }): Atlas {
   const verif = new Map((input.verifications ?? []).map(v => [v.key, v.data]));
   const nodes = new Map<string, AtlasNode>();
@@ -193,7 +199,7 @@ export function buildAtlas(input: {
         rootId: n.rootId
       });
       if (l.homeland && distanceKm(l.homeland, a) > 150)
-        arcs.push({ id: `${l.id}:${a.id}`, languoid: l.id, kind: "spread", from: a.year, coords: greatCircle(l.homeland, a), rootId: n.rootId });
+        arcs.push({ id: `${l.id}:${a.id}`, languoid: l.id, kind: "spread", from: a.year, coords: greatCircle(l.homeland, a, 48, ARCH.family), rootId: n.rootId });
     }
     const g = l.glottocode ? glottolog[l.glottocode] : undefined;
     if (l.status === "living" && g && g.lat !== null && g.lng !== null) {
@@ -217,7 +223,15 @@ export function buildAtlas(input: {
       a = a.parent;
     }
     if (a?.l.homeland && l.homeland && distanceKm(a.l.homeland, l.homeland) > 150)
-      arcs.push({ id: `${l.id}:lineage`, languoid: l.id, kind: "lineage", from: l.period.from, coords: greatCircle(a.l.homeland, l.homeland), rootId: n.rootId });
+      arcs.push({ id: `${l.id}:lineage`, languoid: l.id, kind: "lineage", from: l.period.from, coords: greatCircle(a.l.homeland, l.homeland, 48, ARCH.family), rootId: n.rootId });
+  }
+
+  // threads of contact: only those a verified sentence supports
+  const contacts = (input.contacts ?? []).filter(c => !contactIssues(c, nodes).length);
+  for (const c of contacts) {
+    const a = nodes.get(c.from)!.l.homeland!;
+    const b = nodes.get(c.to)!;
+    arcs.push({ id: contactId(c), languoid: c.to, giver: c.from, kind: "contact", from: c.year, coords: greatCircle(a, b.l.homeland!, 48, ARCH.contact), rootId: b.rootId });
   }
 
   const ORDER = ["cradle-of-writing", "indo-european-expansion", "latin-to-romance", "voices-of-asia", "austronesian-voyages"];
@@ -254,6 +268,7 @@ export function buildAtlas(input: {
     roots: roots.sort((a, b) => nodes.get(a)!.from - nodes.get(b)!.from),
     presence,
     arcs,
+    contacts,
     journeys,
     journeyClaims: journeyClaimMap,
     story,
@@ -293,23 +308,32 @@ export function distanceKm(a: LL, b: LL): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** Points along the great circle from a to b (inclusive), as [lng, lat]. */
-export function greatCircle(a: LL, b: LL, steps = 48): [number, number][] {
+/** How far a thread arches, as a share of its length. Contact arches higher, clear of the family threads. */
+const ARCH = { family: 0.13, contact: 0.22 };
+
+/**
+ * Points from a to b (inclusive), as [lng, lat], along the great circle or arched to the north of it.
+ * Seen from above, a great circle is a dead straight line; the arch is what makes a thread read as
+ * a curve on a sphere. Only the ends are places: the way between them is never a claimed route.
+ */
+export function greatCircle(a: LL, b: LL, steps = 48, arch = 0): [number, number][] {
   const toV = (p: LL) => [Math.cos(p.lat * rad) * Math.cos(p.lng * rad), Math.cos(p.lat * rad) * Math.sin(p.lng * rad), Math.sin(p.lat * rad)];
   const va = toV(a);
   const vb = toV(b);
   const dot = Math.min(1, Math.max(-1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]));
   const omega = Math.acos(dot);
   if (omega < 1e-6) return [[a.lng, a.lat], [b.lng, b.lat]];
+  // the pole of the great circle, taken on its northern side
+  const pole = [va[1] * vb[2] - va[2] * vb[1], va[2] * vb[0] - va[0] * vb[2], va[0] * vb[1] - va[1] * vb[0]];
+  const size = Math.hypot(...pole) * (pole[2] < 0 ? -1 : 1) || 1;
   const out: [number, number][] = [];
   let prevLng = a.lng;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const s1 = Math.sin((1 - t) * omega) / Math.sin(omega);
     const s2 = Math.sin(t * omega) / Math.sin(omega);
-    const x = s1 * va[0] + s2 * vb[0];
-    const y = s1 * va[1] + s2 * vb[1];
-    const z = s1 * va[2] + s2 * vb[2];
+    const lift = Math.min(0.3, arch * omega) * Math.sin(Math.PI * t);
+    const [x, y, z] = [0, 1, 2].map(k => (s1 * va[k] + s2 * vb[k]) * Math.cos(lift) + (pole[k] / size) * Math.sin(lift));
     let lng = Math.atan2(y, x) / rad;
     const lat = Math.atan2(z, Math.sqrt(x * x + y * y)) / rad;
     // keep longitudes continuous across the antimeridian

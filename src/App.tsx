@@ -11,7 +11,8 @@ import { JourneyCaption, JourneyList, goToStep, journeyBack, journeyNext } from 
 import { StoryMode, storyBack, storyGo, storyNext, storyPlayPause } from "./story/StoryMode.tsx";
 import { About } from "./pages/About.tsx";
 import { Settings } from "./ui/Settings.tsx";
-import { setAmbientVolume, startAmbient, stopAmbient } from "./lib/sound.ts";
+import { chime, setAmbientAge, setAmbientVolume, startAmbient, stopAmbient } from "./lib/sound.ts";
+import { ageLight } from "./story/cinematic.ts";
 import { tweenYear } from "./lib/tween.ts";
 
 const START_YEAR = -3400;
@@ -113,15 +114,25 @@ function Shell(props: { issues: number }) {
   });
 
   createEffect(
-    () => state.sound,
-    on => (on ? startAmbient() : stopAmbient())
+    () => ({ on: state.sound && !!state.story, age: state.story?.chapter ?? 0 }),
+    ({ on, age }) => {
+      setAmbientAge(age);
+      if (on) startAmbient();
+      else stopAmbient();
+    }
+  );
+  // a language has been reached
+  createEffect(
+    () => !!state.story?.arrived && state.story.beat >= 0,
+    arrived => {
+      if (arrived) chime();
+    }
   );
   createEffect(
-    () => (state.muted ? 0 : state.volume),
+    // it sinks while the story is paused
+    () => (state.muted ? 0 : state.volume * (state.held ? 0.35 : 1)),
     v => setAmbientVolume(v)
   );
-
-
 
   const guided = createMemo(() => !!(state.story || state.journey));
 
@@ -168,6 +179,7 @@ function Shell(props: { issues: number }) {
           "at-intro": intro()
         }
       ]}
+      style={{ "--age-glow": ageLight(state.story?.chapter).glow }}
     >
       <GlobeMap />
       <div class="vignette" aria-hidden="true" />

@@ -2788,7 +2788,8 @@ kbd {
   --gilt: linear-gradient(172deg, #fff4d6 0%, #f1d595 34%, #d9a94e 68%, #a97a30 100%);
 }
 .app {
-  background: radial-gradient(ellipse at 50% 46%, #1d150a 0%, #0c0906 48%, var(--space) 100%);
+  background: radial-gradient(ellipse at 50% 46%, var(--age-glow) 0%, #0c0906 48%, var(--space) 100%);
+  transition: --age-glow 4.5s ease;
 }
 .stars {
   position: absolute;
@@ -2808,6 +2809,20 @@ kbd {
     radial-gradient(1px 1px at 18% 42%, rgba(232, 193, 112, 0.5), transparent),
     radial-gradient(1px 1px at 83% 84%, rgba(255, 236, 196, 0.45), transparent),
     radial-gradient(1px 1px at 30% 8%, rgba(232, 193, 112, 0.5), transparent);
+}
+/* the globe as a lit sphere: 1000px across, scaled to the globe's outline by GlobeMap */
+.globe-shade {
+  position: absolute;
+  left: -500px;
+  top: -500px;
+  width: 1000px;
+  height: 1000px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 226, 168, 0.17) 0%, rgba(255, 214, 140, 0.06) 26%, transparent 48%),
+    radial-gradient(circle at 34% 30%, transparent 42%, rgba(3, 3, 6, 0.3) 66%, rgba(3, 3, 6, 0.74) 94%),
+    radial-gradient(circle closest-side, transparent 70%, rgba(3, 3, 6, 0.26) 91%, rgba(3, 3, 6, 0.55) 100%);
 }
 .vignette {
   background: radial-gradient(ellipse at 50% 46%, transparent 48%, rgba(5, 4, 3, 0.72) 100%);
@@ -2834,6 +2849,65 @@ kbd {
 .river-play {
   background: var(--gilt);
   box-shadow: 0 0 34px rgba(232, 193, 112, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+@property --age-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1d150a;
+}
+/* time passing between two steps */
+.caption-travel-year {
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(38px, 4.4vw, 64px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums lining-nums;
+  background: var(--gilt);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* what languages gave one another */
+.story-gifts,
+.shared ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.story-gifts li {
+  padding-left: 22px;
+  font-size: 13px;
+  color: #ffd98a;
+  background: linear-gradient(90deg, #ffd98a, transparent) 0 0.72em / 15px 1.5px no-repeat;
+}
+@media (max-width: 899px) {
+  .story-gifts li + li {
+    display: none;
+  }
+}
+.story-gifts i {
+  font-style: normal;
+  opacity: 0.7;
+}
+.story-gifts small,
+.shared small {
+  margin-left: 6px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.shared ul {
+  gap: 14px;
+}
+.shared li p {
+  margin: 6px 0 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.45;
 }
 
 /* immersed: the story is playing and nobody is touching anything */

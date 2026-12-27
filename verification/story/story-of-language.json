@@ -2,10 +2,11 @@
  "file": "data/story/story-of-language.json",
  "claims": {
   "before-writing#intro:0": {
-   "hash": "776a462c12b95faf",
+   "hash": "587b92d6354e830c",
    "verdict": "verified",
    "evidence": [
-    "https://en.wikipedia.org/wiki/Proto-Indo-European_language"
+    "https://en.wikipedia.org/wiki/Proto-Indo-European_language",
+    "https://en.wikipedia.org/wiki/Comparative_method"
    ]
   },
   "before-writing#intro:1": {
@@ -69,11 +70,14 @@
    ]
   },
   "first-scripts#intro:0": {
-   "hash": "f305a6ecd827bdde",
+   "hash": "34f344d278eb59e7",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Cuneiform",
-    "https://en.wikipedia.org/wiki/Egyptian_hieroglyphs"
+    "https://en.wikipedia.org/wiki/Egyptian_hieroglyphs",
+    "https://en.wikipedia.org/wiki/History_of_writing",
+    "https://archive.archaeology.org/9903/newsbriefs/egypt.html",
+    "https://www.cambridge.org/core/journals/antiquity/article/seals-and-signs-tracing-the-origins-of-writing-in-ancient-southwest-asia/B3C2D400F3F80A7A0162D9035C9C2804"
    ]
   },
   "first-scripts#intro:1": {
@@ -140,11 +144,13 @@
    ]
   },
   "alphabets-and-empires#intro:0": {
-   "hash": "f4d65502424256f3",
+   "hash": "db0b8f9d922bc5d7",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Ugaritic",
-    "https://en.wikipedia.org/wiki/Phoenician_alphabet"
+    "https://en.wikipedia.org/wiki/Phoenician_alphabet",
+    "https://en.wikipedia.org/wiki/Ugaritic_alphabet",
+    "https://en.wikipedia.org/wiki/Phoenicia"
    ]
   },
   "alphabets-and-empires#intro:1": {
@@ -221,12 +227,16 @@
    ]
   },
   "classical-age#intro:0": {
-   "hash": "fc1f0a1bca6a54c7",
-   "verdict": "verified",
+   "hash": "ab1c072fbf94e777",
+   "verdict": "corrected",
    "evidence": [
     "https://en.wikipedia.org/wiki/Koine_Greek",
-    "https://en.wikipedia.org/wiki/Latin"
-   ]
+    "https://en.wikipedia.org/wiki/Latin",
+    "https://en.wikipedia.org/wiki/Alexander_the_Great",
+    "https://en.wikipedia.org/wiki/Roman_Empire",
+    "https://en.wikipedia.org/wiki/History_of_Latin"
+   ],
+   "note": "'Then Rome' changed to 'And Rome': Rome's expansion in Italy overlaps Alexander's age rather than following it."
   },
   "classical-age#intro:1": {
    "hash": "9bd3d00f2c3b5a4a",
@@ -301,11 +311,15 @@
    ]
   },
   "faith-trade-conquest#intro:0": {
-   "hash": "b61e7f8d3b2e65fc",
+   "hash": "232a4990d01e22c8",
    "verdict": "verified",
    "evidence": [
     "https://en.wikipedia.org/wiki/Early_Muslim_conquests",
-    "https://en.wikipedia.org/wiki/Classical_Arabic"
+    "https://en.wikipedia.org/wiki/Classical_Arabic",
+    "https://countrystudies.us/egypt/15.htm",
+    "https://en.wikipedia.org/wiki/Muslim_conquest_of_the_Iberian_Peninsula",
+    "https://www.umt.edu/world-languages-culture/arabic/resources/about_arabic.php",
+    "https://en.wikipedia.org/wiki/Arabization"
    ]
   },
   "faith-trade-conquest#intro:1": {
@@ -384,10 +398,12 @@
    "note": "Polynesian navigation page gives no settlement dates or triangle corners; added Polynesian Triangle and languages sources, retitled, 'distant relatives' replaced by Central-Eastern Polynesian."
   },
   "print-and-empire#intro:0": {
-   "hash": "b3b82a97c3efc6d7",
+   "hash": "1cdfa838cf84e96b",
    "verdict": "verified",
    "evidence": [
-    "https://en.wikipedia.org/wiki/Printing_press"
+    "https://en.wikipedia.org/wiki/Printing_press",
+    "https://en.wikipedia.org/wiki/Johannes_Gutenberg",
+    "https://en.wikipedia.org/wiki/Spread_of_the_printing_press"
    ]
   },
   "print-and-empire#intro:1": {
@@ -487,13 +503,13 @@
    ]
   },
   "modern-world#intro:2": {
-   "hash": "1d8db1b1b3874321",
-   "verdict": "corrected",
+   "hash": "1701cfa6b936dd7a",
+   "verdict": "verified",
    "evidence": [
     "https://www.unesco.at/en/cross-sectional-topics/article/unesco-celebrates-the-international-decade-of-indigenous-languages",
-    "https://en.wikipedia.org/wiki/Language_death"
-   ],
-   "note": "Wikipedia attributes 'half not taught to children' to David Crystal, not the UN; replaced with the UN Decade 2022-2032 (UNESCO page)."
+    "https://en.wikipedia.org/wiki/Language_death",
+    "https://en.wikipedia.org/wiki/International_Decade_of_Indigenous_Languages"
+   ]
   },
   "modern-world#beat:hebrew-revival": {
    "hash": "18f1bc60b8c7010b",
@@ -552,6 +568,6 @@
    "note": "10,000/1,000-speaker figures could not be confirmed from a UN source; replaced with UNESCO 40% of 6,700 languages threatened."
   }
  },
- "verifiedAt": "2026-11-23T21:47:33.531Z",
+ "verifiedAt": "2026-12-27T01:08:40.371Z",
  "verifier": "verifier-story"
 }

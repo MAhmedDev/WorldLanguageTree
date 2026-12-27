@@ -16,9 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, ".cache", "kokoro")
 OUT = os.path.join(ROOT, "public", "audio", "narration")
 STORY = os.path.join(ROOT, "data", "story", "story-of-language.json")
-VOICE, LANG, SPEED = "bm_george", "en-gb", 0.92
+VOICE, LANG = "bm_george", "en-gb"
 # bump when the spoken-form rules change in ways the spoken text alone doesn't capture
-RULES_VERSION = 2
+RULES_VERSION = 3
 MODEL_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 
 
@@ -71,14 +71,54 @@ def check_pronunciation(k, cid: str, spoken: str):
         raise SystemExit(f"pronunciation guard: clip {cid} would spell out a symbol ({bad}).\n  spoken: {spoken}\n  phonemes: {ph}\n  add a LEXICON entry for the word.")
 
 
+def sentences(spoken: str) -> list[str]:
+    """Split at sentence ends, but not after an initial ("G. Buhler")."""
+    return [s for s in re.split(r"(?<=[.!?])(?<!\b[A-Z]\.)\s+(?=[A-Z\"'0-9])", spoken) if s.strip()]
+
+
+def directions(spoken: str, titled: bool) -> list[tuple[str, float, float]]:
+    """How a storyteller would pace it: (sentence, speed, seconds of silence after).
+
+    A title is announced and left to hang. Short sentences land slowly and are given room,
+    long ones are allowed to flow, and the last one settles before the page turns.
+    """
+    parts = sentences(spoken)
+    out = []
+    for i, part in enumerate(parts):
+        words = len(part.split())
+        if titled and i == 0:
+            out.append((part, 0.80, 1.15))
+        elif i == len(parts) - 1:
+            out.append((part, 0.84, 1.0))
+        elif words <= 9:
+            out.append((part, 0.86, 0.80))
+        else:
+            out.append((part, 0.93 if words >= 20 else 0.90, 0.62))
+    return out
+
+
+def tell(k, spoken: str, titled: bool):
+    import numpy as np
+
+    pieces, sr = [], 24000
+    for part, speed, rest in directions(spoken, titled):
+        samples, sr = k.create(part, voice=VOICE, speed=speed, lang=LANG)
+        loud = np.where(np.abs(samples) > 0.006)[0]
+        # the voice pads each take unevenly: trim it so the written rests are the real ones
+        if len(loud):
+            samples = samples[max(0, loud[0] - int(0.02 * sr)) : loud[-1] + int(0.06 * sr)]
+        pieces += [samples, np.zeros(int(rest * sr), dtype=np.float32)]
+    return np.concatenate(pieces), sr
+
+
 def clips(story):
     """Must match clip ids used by src/story/StoryMode.tsx (narrationClip)."""
     for ch in story["chapters"]:
         for i, p in enumerate(ch["intro"]):
             text = (f'{ch["title"]}. ' if i == 0 else "") + p["text"]
-            yield f'{ch["id"]}-intro-{i}', text
+            yield f'{ch["id"]}-intro-{i}', text, i == 0
         for b in ch["beats"]:
-            yield f'{ch["id"]}-beat-{b["id"]}', f'{b["title"]}. {b["text"]}'
+            yield f'{ch["id"]}-beat-{b["id"]}', f'{b["title"]}. {b["text"]}', True
 
 
 def main():
@@ -93,16 +133,16 @@ def main():
     story = json.load(open(STORY))
     wanted = {}
     made = 0
-    for cid, text in clips(story):
+    for cid, text, titled in clips(story):
         spoken = speakable(text)
         # the hash covers the spoken form, so pronunciation fixes re-render the affected clips
-        h = hashlib.sha256(f"{VOICE}|{SPEED}|r{RULES_VERSION}|{spoken}".encode()).hexdigest()[:16]
+        h = hashlib.sha256(f"{VOICE}|r{RULES_VERSION}|{spoken}".encode()).hexdigest()[:16]
         # `text` lets the app play a clip only when it matches the current verified narration
         wanted[cid] = {"file": f"{cid}.mp3", "hash": h, "text": text}
         if manifest.get(cid, {}).get("hash") == h and os.path.exists(os.path.join(OUT, f"{cid}.mp3")):
             continue
         check_pronunciation(k, cid, spoken)
-        samples, sr = k.create(spoken, voice=VOICE, speed=SPEED, lang=LANG)
+        samples, sr = tell(k, spoken, titled)
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
             sf.write(tmp.name, samples, sr)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name, "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k", os.path.join(OUT, f"{cid}.mp3")], check=True)

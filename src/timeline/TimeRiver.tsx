@@ -100,7 +100,7 @@ export function TimeRiver() {
         <div class="river-year">
           <span class="river-year-num">{formatYear(state.year)}</span>
           <span class="river-era">
-            {eraOf(state.year)} · {aliveCount()} languages in view
+            {eraOf(state.year)} · {aliveCount()} {aliveCount() === 1 ? "language" : "languages"} in view
           </span>
         </div>
       </div>

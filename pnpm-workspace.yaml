@@ -1,0 +1,4 @@
+# Packages allowed to run install scripts. pnpm stops the install (and CI) for any that are not listed.
+allowBuilds:
+  esbuild: true
+  workerd: true

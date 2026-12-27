@@ -27,6 +27,7 @@ export interface AtlasState {
   held: boolean;
   journeysOpen: boolean;
   aboutOpen: boolean;
+  /** the sound of each age, under the story */
   sound: boolean;
   /** incremented to ask the map to fly to the selection again */
   focusTick: number;
@@ -109,7 +110,7 @@ export function createAtlasState(atlas: Atlas, initialYear: number): AtlasContex
     held: false,
     journeysOpen: false,
     aboutOpen: false,
-    sound: false,
+    sound: true,
     focusTick: 0
   });
 
@@ -198,7 +199,7 @@ export function createAtlasState(atlas: Atlas, initialYear: number): AtlasContex
         s.sheetFull = false;
         s.journeysOpen = false;
         if (!sameView) {
-          s.spotlight = languoids;
+          s.spotlight.splice(0, s.spotlight.length, ...languoids);
           s.focusTick++;
         }
       });

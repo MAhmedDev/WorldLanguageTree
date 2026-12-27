@@ -1,0 +1,13 @@
+{
+  "name": "World Language Tree",
+  "short_name": "Languages",
+  "description": "The story of human speech, across the globe and through time.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050403",
+  "theme_color": "#050403",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

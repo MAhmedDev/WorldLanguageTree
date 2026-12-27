@@ -155,7 +155,7 @@ export function LanguageTree() {
 
   return (
     <div class={["tree", { "has-selection": !!state.selected }]}>
-      <svg class="tree-svg" ref={el => (svg = el)} role="img" aria-label="Radial tree of language families over time">
+      <svg class="tree-svg" ref={el => (svg = el)} role="group" aria-label="Radial tree of language families over time">
         <g transform={`translate(${transform().x},${transform().y}) scale(${transform().k})`}>
           <For each={tree.rings}>
             {ring => (
@@ -197,7 +197,18 @@ export function LanguageTree() {
                     }}
                     transform={`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`}
                     style={{ "--c": n.color }}
+                    role="button"
+                    tabindex="0"
+                    aria-label={n.name}
                     onClick={() => actions.visit(n.id)}
+                    onKeyDown={e => {
+                      if (e.key !== "Enter" && e.key !== " ") return;
+                      e.preventDefault();
+                      e.stopPropagation();
+                      actions.visit(n.id);
+                    }}
+                    onFocus={() => actions.hover(n.id)}
+                    onBlur={() => actions.hover(null)}
                     onMouseEnter={() => actions.hover(n.id)}
                     onMouseLeave={() => actions.hover(null)}
                   >

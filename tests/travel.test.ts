@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { frameBounds, frameCamera, pointAlong, travelPath, type LngLat } from "../src/map/travel.ts";
-import { greatCircle } from "../src/data/model.ts";
+import { frameBounds, frameCamera, outlineRadius, pointAlong, travelPath, type LngLat } from "../src/map/travel.ts";
+import { distanceKm, greatCircle } from "../src/data/model.ts";
 
 describe("framing points", () => {
   it("frames Aotearoa and Hawaiʻi across the Pacific, not across Africa", () => {
@@ -50,5 +50,35 @@ describe("travelling", () => {
   it("runs light from one end of a thread to the other", () => {
     close(pointAlong(thread, 0), thread[0]);
     close(pointAlong(thread, 1), thread[thread.length - 1]);
+  });
+});
+
+describe("arched threads", () => {
+  const rome = { lat: 41.9, lng: 12.5 };
+  const delhi = { lat: 28.6, lng: 77.2 };
+  it("keep their ends exactly and bow north by the share asked for", () => {
+    const straight = greatCircle(rome, delhi);
+    const arched = greatCircle(rome, delhi, 48, 0.2);
+    for (const i of [0, 48]) {
+      expect(arched[i][0]).toBeCloseTo(straight[i][0], 6);
+      expect(arched[i][1]).toBeCloseTo(straight[i][1], 6);
+    }
+    const mid = (p: [number, number]) => ({ lng: p[0], lat: p[1] });
+    expect(arched[24][1]).toBeGreaterThan(straight[24][1]);
+    expect(distanceKm(mid(arched[24]), mid(straight[24])) / distanceKm(rome, delhi)).toBeCloseTo(0.2, 2);
+  });
+  it("stay continuous across the antimeridian", () => {
+    const line = greatCircle({ lat: -41, lng: 174 }, { lat: 20, lng: -156 }, 48, 0.2);
+    for (let i = 1; i < line.length; i++) expect(Math.abs(line[i][0] - line[i - 1][0])).toBeLessThan(10);
+  });
+});
+
+describe("the globe's outline", () => {
+  it("nears its true radius from far away and matches the drawn globe up close", () => {
+    const r = 512 / (2 * Math.PI);
+    expect(outlineRadius(0, 0, 1e6)).toBeCloseTo(r, 1);
+    // measured on screen: zoom 1.9 at 28°N in a 900px tall window draws a globe 281px in radius
+    expect(outlineRadius(1.9, 28, 1350)).toBeGreaterThan(276);
+    expect(outlineRadius(1.9, 28, 1350)).toBeLessThan(286);
   });
 });

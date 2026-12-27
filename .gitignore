@@ -5,3 +5,4 @@ data/glottolog/.cache
 *.log
 .DS_Store
 .wrangler
+__pycache__

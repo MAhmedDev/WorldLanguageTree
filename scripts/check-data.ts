@@ -2,15 +2,27 @@
  * pnpm check:data [--allow-unverified] [--report]
  * Validates every data file and its verification status. Exits 1 on errors.
  */
-import { writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { validateDataset } from "../src/data/validate.ts";
-import { loadDataset, VERIFY_DIR } from "./lib.ts";
+import { buildAtlas } from "../src/data/model.ts";
+import { contactIssues, parseContacts } from "../src/data/contacts.ts";
+import type { VerificationFile } from "../src/data/schema.ts";
+import { loadDataset, ROOT, VERIFY_DIR } from "./lib.ts";
 
 const args = new Set(process.argv.slice(2));
 const input = loadDataset();
 if (!input.glottolog) console.warn("! Glottolog cache missing: run `pnpm glotto fetch` to check glottocodes.");
 const result = validateDataset(input, { allowUnverified: args.has("--allow-unverified") });
+
+// threads of contact must rest on verified sentences
+const contacts = parseContacts(JSON.parse(readFileSync(join(ROOT, "data/contacts.json"), "utf8")));
+const { nodes } = buildAtlas({ families: result.families, verifications: input.verifications.map(v => ({ key: v.key, data: v.raw as VerificationFile })) });
+for (const c of contacts)
+  for (const message of contactIssues(c, nodes)) {
+    const level = args.has("--allow-unverified") && message.endsWith("is not verified") ? "warning" : "error";
+    result.issues.push({ level, where: `contacts/${c.from}>${c.to}`, message });
+  }
 
 const errors = result.issues.filter(i => i.level === "error");
 const warnings = result.issues.filter(i => i.level === "warning");
@@ -31,6 +43,7 @@ const furtherSource = result.claims.filter(c => {
 }).length;
 console.log(
   `\n${result.families.length} family files, ${languoids} languoids, ${works} works, ${result.journeys.length} journeys, ${result.stories.length} story` +
+    `\ncontacts: ${contacts.length} threads, each quoting a verified claim` +
     `\nclaims: ${result.claims.length} total · ${count("verified")} verified · ${count("unverified")} unverified · ${count("stale")} stale · ${count("rejected")} rejected` +
     `\nevidence: ${furtherSource} verified claims were also confirmed against a page they do not cite` +
     `\n${errors.length} errors, ${warnings.length} warnings${showWarnings ? "" : " (--warnings to list)"}`

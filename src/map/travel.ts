@@ -92,3 +92,12 @@ export function travelPath(from: LngLat, to: LngLat, thread?: LngLat[]): (t: num
     return [lng, lat];
   };
 }
+
+/**
+ * Radius in pixels of the globe's outline as the camera sees it. `eye` is the camera's distance from
+ * the surface: up close the horizon hides part of the sphere, so the outline is not simply its radius.
+ */
+export function outlineRadius(zoom: number, lat: number, eye: number): number {
+  const r = (512 * 2 ** zoom) / (2 * Math.PI) / Math.cos((lat * Math.PI) / 180);
+  return (eye * r) / Math.sqrt((eye + r) ** 2 - r ** 2);
+}

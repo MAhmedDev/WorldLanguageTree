@@ -43,7 +43,7 @@ export function Settings() {
       <IconButton icon="settings" label="Settings" on={open()} onClick={() => setOpen(o => !o)} />
       <Show when={open()}>
         <div class="settings-pop glass" role="menu">
-          <Row icon="sound" label="Ambient sound" hint="A soft drone in the background" on={state.sound} toggle={() => actions.toggleSound()} />
+          <Row icon="sound" label="Ambient sound" hint="Each age has its own, under the story" on={state.sound} toggle={() => actions.toggleSound()} />
           <Row icon="narrator" label="Narrator" hint="Read the story aloud" on={state.voice} toggle={() => actions.toggleVoice()} />
           <Row icon="tree" label="Family tree" hint="Show how languages branch over time" on={state.treeOpen} toggle={() => actions.toggleTree()} />
           <hr />

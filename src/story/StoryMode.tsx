@@ -1,12 +1,13 @@
 import { For, Match, Show, Switch, createEffect, createMemo, onSettled } from "solid-js";
 import { useAtlas, type AtlasContextValue } from "../state/atlas.tsx";
-import type { StoryChapter } from "../data/schema.ts";
+import type { StoryBeat, StoryChapter } from "../data/schema.ts";
 import { tweenYear } from "../lib/tween.ts";
 import { formatRange, formatYear } from "../lib/years.ts";
 import { fontFor } from "../lib/scripts.ts";
 import { ClaimMark } from "../panel/LanguagePanel.tsx";
 import { clipStarted, isSpeaking, pauseSpeaking, setNarratorVolume, speak, stopSpeaking } from "../lib/narrator.ts";
 import { IconButton } from "../ui/Icon.tsx";
+import { isFinale } from "./finale.ts";
 import { PULL_BACK_MS, RIDE_MS } from "./cinematic.ts";
 import { Specimen, pickSpecimen } from "./Specimen.tsx";
 
@@ -31,7 +32,7 @@ export function storyGo(ctx: AtlasContextValue, chapter: number, beat: number, p
   const s = ctx.state.story;
   const sameView = !!s && s.chapter === chapter && s.beat === beat;
   const isOutro = beat >= ch.beats.length;
-  const languoids = beat < 0 ? [] : isOutro ? chapterLanguoids(ch) : ch.beats[beat].languoids;
+  const languoids = beat < 0 || isFinale(ctx.atlas, { chapter, beat }) ? [] : isOutro ? chapterLanguoids(ch) : ch.beats[beat].languoids;
   ctx.actions.storyGo(chapter, beat, para, languoids);
   if (sameView) return;
   stopSpeaking();
@@ -154,7 +155,7 @@ export function StoryMode() {
         seen = key;
         shownAt = performance.now();
       }
-      const total = v.kind === "outro" ? 9000 : readMs(text);
+      const total = v.kind === "outro" ? (isFinale(atlas, v.s) ? 24000 : 9000) : readMs(text);
       const elapsed = performance.now() - shownAt;
       const progress = state.autoplay && v.s.arrived ? Math.min(1, elapsed / total) : 0;
       if (!state.autoplay || !v.s.arrived || document.hidden) return;
@@ -172,10 +173,19 @@ export function StoryMode() {
     const n = atlas.nodes.get(id);
     return n ? { id, name: n.l.name, native: n.l.nativeName, script: n.l.nativeScript, color: atlas.colors.get(n.rootId) ?? "#e8c170" } : null;
   };
+  /** threads of contact that touch this step and are already spun by its year */
+  const gifts = (b: StoryBeat) =>
+    atlas.contacts
+      .filter(c => c.year <= b.year && (b.languoids.includes(c.from) || b.languoids.includes(c.to)))
+      .sort((x, y) => y.year - x.year)
+      .slice(0, 3)
+      .map(c => ({ c, from: atlas.nodes.get(c.from)!.l.name, to: atlas.nodes.get(c.to)!.l.name }));
   const learnMore = (id: string) => {
     actions.setAutoplay(false);
     actions.select(id, { fly: false });
   };
+  const living = () => [...atlas.nodes.values()].filter(n => n.l.kind === "language" && n.l.status === "living").length;
+  const joined = () => new Set(atlas.contacts.flatMap(c => [c.from, c.to])).size;
   const claim = (id: string) => atlas.storyClaims.get(id);
 
   return (
@@ -204,6 +214,7 @@ export function StoryMode() {
               when={v().s.arrived}
               fallback={
                 <div class="caption-travel">
+                  <strong class="caption-travel-year" aria-hidden="true">{formatYear(state.year)}</strong>
                   <span>{v().kind === "intro" ? `Entering ${v().ch.title}…` : `Travelling to ${formatYear(v().beat?.year ?? v().ch.to, true)}…`}</span>
                   <i class="caption-travel-bar" />
                 </div>
@@ -246,8 +257,29 @@ export function StoryMode() {
                           )}
                         </For>
                       </div>
+                      <Show when={gifts(b()).length}>
+                        <ul class="story-gifts" aria-label="Shared between languages">
+                          <For each={gifts(b())}>
+                            {g => (
+                              <li title={`“${g.c.quote}”`}>
+                                {g.from} <i aria-label="to">→</i> {g.to} <small>{g.c.kind}</small>
+                              </li>
+                            )}
+                          </For>
+                        </ul>
+                      </Show>
                     </div>
                   )}
+                </Match>
+                <Match when={isFinale(atlas, v().s)}>
+                  <div class="story-outro">
+                    <p class="caption-kicker">{formatYear(v().ch.to)}</p>
+                    <h3>All of us, talking</h3>
+                    <p class="caption-text">
+                      {living()} of the languages in this atlas are spoken today. The gold threads join {joined()} languages, living and gone, that gave one another words, letters and texts.
+                    </p>
+                    <p class="story-next-age">Touch any light to meet a language.</p>
+                  </div>
                 </Match>
                 <Match when={v().kind === "outro"}>
                   <div class="story-outro">
