@@ -21,9 +21,18 @@ if (showWarnings) for (const i of warnings) console.log(`! ${i.where}: ${i.messa
 const count = (s: string) => result.claims.filter(c => c.status === s).length;
 const languoids = result.families.reduce((n, f) => n + f.data.languoids.length, 0);
 const works = result.families.reduce((n, f) => n + f.data.languoids.reduce((m, l) => m + l.works.length, 0), 0);
+// evidence that goes beyond the pages a claim already cites
+const page = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "");
+const sourceUrls = new Map([...result.families, ...result.journeys, ...result.stories].map(f => [f.key, new Map(f.data.sources.map(s => [s.id, page(s.url)]))]));
+const evidence = new Map(input.verifications.map(v => [v.key, (v.raw as { claims?: Record<string, { evidence?: string[] }> }).claims ?? {}]));
+const furtherSource = result.claims.filter(c => {
+  const cited = new Set(c.claim.sources.map(s => sourceUrls.get(c.key)?.get(s)));
+  return c.status === "verified" && evidence.get(c.key)?.[c.claim.id]?.evidence?.some(e => !cited.has(page(e)));
+}).length;
 console.log(
   `\n${result.families.length} family files, ${languoids} languoids, ${works} works, ${result.journeys.length} journeys, ${result.stories.length} story` +
     `\nclaims: ${result.claims.length} total · ${count("verified")} verified · ${count("unverified")} unverified · ${count("stale")} stale · ${count("rejected")} rejected` +
+    `\nevidence: ${furtherSource} verified claims were also confirmed against a page they do not cite` +
     `\n${errors.length} errors, ${warnings.length} warnings${showWarnings ? "" : " (--warnings to list)"}`
 );
 

@@ -1,4 +1,4 @@
-import { For, Show, createMemo, onSettled } from "solid-js";
+import { For, Show, createMemo } from "solid-js";
 import { useAtlas, type AtlasContextValue } from "../state/atlas.tsx";
 import { tweenYear } from "../lib/tween.ts";
 import { formatYear } from "../lib/years.ts";
@@ -7,8 +7,6 @@ import { IconButton } from "../ui/Icon.tsx";
 
 /** How long the camera and the time river take to travel between steps. */
 const TRAVEL_MS = 2800;
-/** Autoplay dwell: comfortable reading time (180 wpm) plus a pause to look at the map. */
-const readMs = (text: string) => Math.max(12000, (text.split(/\s+/).length / 3) * 1000 + 7000);
 
 let arriveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -93,36 +91,11 @@ export function JourneyCaption() {
     return c ? atlas.journeyClaims.get(`${c.journey.id}#step:${c.index}`) : undefined;
   };
 
-  // Autoplay (off by default): wait for reading time after arrival, then advance.
-  onSettled(() => {
-    let arrivedAt = 0;
-    let seen = "";
-    const timer = setInterval(() => {
-      const j = state.journey;
-      const c = current();
-      if (!j || !c) return;
-      const key = `${j.id}:${j.step}:${j.arrived}`;
-      if (key !== seen) {
-        seen = key;
-        arrivedAt = performance.now();
-      }
-      const total = readMs(c.step.text);
-      const progress = state.autoplay && j.arrived ? Math.min(1, (performance.now() - arrivedAt) / total) : 0;
-      if (!state.autoplay || !j.arrived || document.hidden) return;
-      if (progress >= 1) {
-        if (c.last) actions.setAutoplay(false);
-        else goToStep(ctx, j.id, j.step + 1);
-      }
-    }, 200);
-    return () => clearInterval(timer);
-  });
-
   const next = () => journeyNext(ctx);
   const back = () => journeyBack(ctx);
   const learnMore = () => {
     const c = current();
     if (!c) return;
-    actions.setAutoplay(false);
     actions.select(c.step.languoid, { fly: false });
   };
 

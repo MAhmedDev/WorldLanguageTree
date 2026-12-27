@@ -21,8 +21,10 @@ export interface AtlasState {
   /** master volume for narration and ambient sound, 0..1 */
   volume: number;
   muted: boolean;
-  /** journeys advance only on user action unless autoplay is switched on */
+  /** the story is playing by itself (journeys always wait for the reader) */
   autoplay: boolean;
+  /** the reader paused a playing story: the narrator stays silent until play or the next step */
+  held: boolean;
   journeysOpen: boolean;
   aboutOpen: boolean;
   sound: boolean;
@@ -32,6 +34,8 @@ export interface AtlasState {
 
 export interface AtlasActions {
   setYear(y: number): void;
+  /** the reader sets the year by hand: any time travel under way gives way */
+  scrubYear(y: number): void;
   select(id: string | null, opts?: { fly?: boolean }): void;
   /** select and, if the language is not alive in the current year, sweep time to when it was */
   visit(id: string): void;
@@ -102,6 +106,7 @@ export function createAtlasState(atlas: Atlas, initialYear: number): AtlasContex
     volume: readVolume(),
     muted: false,
     autoplay: false,
+    held: false,
     journeysOpen: false,
     aboutOpen: false,
     sound: false,
@@ -116,6 +121,10 @@ export function createAtlasState(atlas: Atlas, initialYear: number): AtlasContex
       setState(s => {
         s.year = clampYear(y);
       }),
+    scrubYear: y => {
+      cancelTween();
+      actions.setYear(y);
+    },
     select: (id, opts) =>
       setState(s => {
         s.selected = id;
@@ -151,6 +160,8 @@ export function createAtlasState(atlas: Atlas, initialYear: number): AtlasContex
     journeyGo: (id, step, languoid) => {
       cancelTween();
       setState(s => {
+        // a journey opened from a playing story must not start advancing by itself
+        s.autoplay = false;
         s.journey = { id, step, arrived: false };
         s.story = null;
         s.spotlight = [languoid];
@@ -174,6 +185,7 @@ export function createAtlasState(atlas: Atlas, initialYear: number): AtlasContex
       cancelTween();
       setState(s => {
         const sameView = s.story && s.story.chapter === chapter && s.story.beat === beat;
+        if (!sameView || s.story?.para !== para) s.held = false;
         // assign leaves on an open story, so only readers of what moved re-run
         if (s.story) {
           s.story.chapter = chapter;
@@ -207,6 +219,8 @@ export function createAtlasState(atlas: Atlas, initialYear: number): AtlasContex
       }),
     setAutoplay: on =>
       setState(s => {
+        if (on) s.held = false;
+        else if (s.autoplay) s.held = true;
         s.autoplay = on;
       }),
     setSheetFull: on =>

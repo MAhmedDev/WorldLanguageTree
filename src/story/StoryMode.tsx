@@ -5,11 +5,11 @@ import { tweenYear } from "../lib/tween.ts";
 import { formatRange, formatYear } from "../lib/years.ts";
 import { fontFor } from "../lib/scripts.ts";
 import { ClaimMark } from "../panel/LanguagePanel.tsx";
-import { clipStarted, isSpeaking, pauseSpeaking, resumeSpeaking, setNarratorVolume, speak, stopSpeaking } from "../lib/narrator.ts";
+import { clipStarted, isSpeaking, pauseSpeaking, setNarratorVolume, speak, stopSpeaking } from "../lib/narrator.ts";
 import { IconButton } from "../ui/Icon.tsx";
+import { PULL_BACK_MS, RIDE_MS } from "./cinematic.ts";
 import { Specimen, pickSpecimen } from "./Specimen.tsx";
 
-const TRAVEL_MS = 2600;
 const readMs = (text: string) => Math.max(10000, (text.split(/\s+/).length / 3) * 1000 + 6000);
 let arriveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -36,7 +36,7 @@ export function storyGo(ctx: AtlasContextValue, chapter: number, beat: number, p
   if (sameView) return;
   stopSpeaking();
   const year = beat < 0 ? ch.from : isOutro ? ch.to : ch.beats[beat].year;
-  const travel = ctx.reducedMotion ? 0 : TRAVEL_MS;
+  const travel = ctx.reducedMotion ? 0 : beat < 0 ? PULL_BACK_MS : RIDE_MS;
   void tweenYear(ctx.state.year, year, ctx.actions.setYear, travel, ctx.reducedMotion);
   clearTimeout(arriveTimer);
   arriveTimer = setTimeout(() => ctx.actions.storyArrived(chapter, beat), travel + 250);
@@ -127,17 +127,13 @@ export function StoryMode() {
   });
 
   createEffect(
-    () => ({ n: narration(), on: state.voice }),
-    ({ n, on }) => {
-      if (on && n.text) speak(n.id, n.text);
-      else stopSpeaking();
+    () => ({ n: narration(), on: state.voice, held: state.held }),
+    ({ n, on, held }) => {
+      if (!on || !n.text) stopSpeaking();
+      // pause freezes the narrator mid-sentence (or before the first word); play continues
+      else if (held) pauseSpeaking();
+      else speak(n.id, n.text);
     }
-  );
-
-  // pause freezes the narrator mid-sentence; continue resumes it
-  createEffect(
-    () => state.autoplay,
-    playing => (playing ? resumeSpeaking() : pauseSpeaking())
   );
   createEffect(
     () => (state.muted ? 0 : state.volume),

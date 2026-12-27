@@ -9,7 +9,7 @@ An immersive, fact-checked atlas of the world's languages. Press play and a narr
 
 ## Every fact is checked
 
-The data in `data/` is split into **2,478 individual claims**. Every claim cites the sources it comes from. An independent verifier, separate from the researcher who wrote the claim, re-checked each one against its sources and at least one independent source, then verified, corrected or removed it (`verification/`). Each claim is fingerprinted. Editing it lapses its verification, and `pnpm build` refuses to build until it has been re-checked. Narration audio only plays when its recorded words match the current verified text. See `DATA_GUIDE.md` for the researcher and verifier workflow.
+The data in `data/` is split into **2,478 individual claims**. Every claim cites the sources it comes from. A separate verifier, who did not write the claim, re-checked each one against its cited sources, then verified, corrected or removed it, and recorded the pages used (`verification/`). Most claims rest on the sources they cite; only some were also confirmed against a further source, and `pnpm check:data` prints how many. Each claim is fingerprinted. Editing it lapses its verification, and `pnpm build` refuses to build until it has been re-checked. Narration audio only plays when its recorded words match the current verified text. See `DATA_GUIDE.md` for the researcher and verifier workflow.
 
 Limitations, stated honestly: many sources are Wikipedia, cross-checked where possible against museum, university and scholarly pages. Dates for reconstructed proto-languages are scholarly estimates, and the atlas presents competing hypotheses neutrally.
 

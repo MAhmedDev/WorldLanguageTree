@@ -101,6 +101,8 @@ export function LanguageTree() {
   });
   const nowR = createMemo(() => INNER + tree.scale.toPos(state.year) * (radius - INNER));
 
+  /** plain mirror of the selection, for the resize observer */
+  let focusId: string | null = null;
   const fit = (animate: boolean) => {
     if (!svg || !behavior) return;
     const { width, height } = svg.getBoundingClientRect();
@@ -109,6 +111,22 @@ export function LanguageTree() {
     const sel = select(svg);
     if (animate && !reducedMotion) sel.transition().duration(700).call(behavior.transform, t);
     else sel.call(behavior.transform, t);
+  };
+
+  /** centre a language, keeping the current zoom (at least a readable one) */
+  const centre = (id: string, animate: boolean) => {
+    const n = tree.byId.get(id);
+    if (!n || !svg || !behavior) return;
+    const { width, height } = svg.getBoundingClientRect();
+    const k = Math.max(currentK, (Math.min(width, height) / (2 * radius + 140)) * 2.2);
+    const t = zoomIdentity.translate(width / 2 - n.x * k, height / 2 - n.y * k).scale(k);
+    const sel = select(svg);
+    if (animate && !reducedMotion) sel.transition().duration(900).call(behavior.transform, t);
+    else sel.call(behavior.transform, t);
+  };
+  const settle = () => {
+    fit(false);
+    if (focusId) centre(focusId, false);
   };
 
   onSettled(() => {
@@ -120,25 +138,18 @@ export function LanguageTree() {
         setTransform(e.transform);
       });
     select(svg).call(behavior).on("dblclick.zoom", null);
-    fit(false);
-    const ro = new ResizeObserver(() => fit(false));
+    settle();
+    const ro = new ResizeObserver(settle);
     ro.observe(svg);
     return () => ro.disconnect();
   });
 
-  // pan to the selected node, keeping the current zoom (at least a readable one)
+  // pan to the selected node
   createEffect(
     () => ({ id: state.selected, tick: state.focusTick, open: state.treeOpen, expanded: state.treeExpanded }),
     ({ id, open }) => {
-      if (!id || !open || !svg || !behavior) return;
-      const n = tree.byId.get(id);
-      if (!n) return;
-      const { width, height } = svg.getBoundingClientRect();
-      const k = Math.max(currentK, Math.min(width, height) / (2 * radius + 140) * 2.2);
-      const t = zoomIdentity.translate(width / 2 - n.x * k, height / 2 - n.y * k).scale(k);
-      const sel = select(svg);
-      if (reducedMotion) sel.call(behavior.transform, t);
-      else sel.transition().duration(900).call(behavior.transform, t);
+      focusId = id;
+      if (id && open) centre(id, true);
     }
   );
 

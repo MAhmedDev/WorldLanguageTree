@@ -11,6 +11,9 @@ let token = 0;
 let volume = 1;
 /** true once the current step's clip has really started (not missing, mismatched or blocked) */
 let started = false;
+/** id of the clip being told, and whether it should be sounding (false while paused, even if still loading) */
+let current = "";
+let playing = false;
 
 export function clipStarted(): boolean {
   return started;
@@ -23,12 +26,32 @@ export function setNarratorVolume(v: number) {
 
 /** Pause mid-sentence (resumable). */
 export function pauseSpeaking() {
+  playing = false;
   audio?.pause();
 }
 
 /** Continue the current clip from where it was paused. */
 export function resumeSpeaking() {
-  if (audio && audio.paused && !audio.ended) void audio.play().catch(() => {});
+  playing = true;
+  play();
+}
+
+function play() {
+  const a = audio;
+  if (!a || !a.paused || a.ended) return;
+  void a
+    .play()
+    .then(() => {
+      if (a === audio) started = true;
+    })
+    .catch(() => {
+      /* autoplay blocked until a user gesture; the next page turn will play */
+    });
+}
+
+/** How far through the current clip the narrator is, 0..1. */
+export function speechProgress(): number {
+  return audio && audio.duration > 0 ? audio.currentTime / audio.duration : 0;
 }
 
 const loadManifest = () =>
@@ -39,29 +62,27 @@ const loadManifest = () =>
 
 export const narrationSupported = () => typeof Audio !== "undefined";
 
+/** Tell a clip, or continue it if it is the one already being told. */
 export function speak(id: string, text: string) {
-  const mine = ++token;
-  stopSpeaking(false);
-  started = false;
+  if (current === id) return resumeSpeaking();
+  stopSpeaking();
+  const mine = token;
+  current = id;
+  playing = true;
   void loadManifest().then(m => {
     const clip = m[id];
     if (mine !== token || !clip || clip.text !== text) return;
     // the clip's hash changes whenever its audio is re-rendered, so fixed clips are never served stale
     audio = new Audio(`/audio/narration/${clip.file}?v=${clip.hash}`);
     audio.volume = volume;
-    void audio
-      .play()
-      .then(() => {
-        if (mine === token) started = true;
-      })
-      .catch(() => {
-      /* autoplay blocked until a user gesture; the next page turn will play */
-    });
+    if (playing) play();
   });
 }
 
-export function stopSpeaking(bump = true) {
-  if (bump) token++;
+export function stopSpeaking() {
+  token++;
+  current = "";
+  playing = false;
   started = false;
   if (audio) {
     audio.pause();

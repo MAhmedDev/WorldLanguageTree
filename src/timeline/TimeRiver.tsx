@@ -47,21 +47,21 @@ export function TimeRiver() {
   const onPointerDown = (e: PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     actions.setAutoplay(false);
-    actions.setYear(yearAt(e.clientX));
+    actions.scrubYear(yearAt(e.clientX));
   };
   // letting go: if a story is open it catches up with the chosen moment
   const onPointerUp = (e: PointerEvent) => {
     if (state.story) storyJumpToYear(ctx, yearAt(e.clientX));
   };
   const onPointerMove = (e: PointerEvent) => {
-    if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) actions.setYear(yearAt(e.clientX));
+    if ((e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) actions.scrubYear(yearAt(e.clientX));
   };
   const onKey = (e: KeyboardEvent) => {
     const step = e.shiftKey ? 0.05 : 0.01;
-    if (e.key === "ArrowRight") actions.setYear(scale.toYear(scale.toPos(state.year) + step));
-    else if (e.key === "ArrowLeft") actions.setYear(scale.toYear(scale.toPos(state.year) - step));
-    else if (e.key === "Home") actions.setYear(scale.min);
-    else if (e.key === "End") actions.setYear(scale.max);
+    if (e.key === "ArrowRight") actions.scrubYear(scale.toYear(scale.toPos(state.year) + step));
+    else if (e.key === "ArrowLeft") actions.scrubYear(scale.toYear(scale.toPos(state.year) - step));
+    else if (e.key === "Home") actions.scrubYear(scale.min);
+    else if (e.key === "End") actions.scrubYear(scale.max);
     else return;
     e.preventDefault();
   };

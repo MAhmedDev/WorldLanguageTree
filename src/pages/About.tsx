@@ -58,9 +58,9 @@ export function About() {
               Glottolog, encyclopedias, museums, university pages and text editions such as Wikisource and Perseus.
             </li>
             <li>
-              <b>An independent fact-checker re-checks every claim.</b> A separate verifier that did not write the data opens each cited source,
-              confirms names, dates and numbers against an independent source, and then verifies, corrects or removes the claim. Verified claims
-              carry a <span class="claim-mark verified">✓</span>.
+              <b>A separate verifier re-checks every claim.</b> A verifier that did not write the data checks each claim against its cited sources,
+              then verifies, corrects or removes it, and records the pages it used. Most claims rest on the sources they cite, many of them
+              Wikipedia articles; only some were also confirmed against a further source. Verified claims carry a <span class="claim-mark verified">✓</span>.
             </li>
             <li>
               <b>Edits invalidate verification.</b> Each claim is fingerprinted. If it changes, its verification lapses and the build refuses to

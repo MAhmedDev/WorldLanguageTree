@@ -125,6 +125,24 @@ function Shell(props: { issues: number }) {
 
   const guided = createMemo(() => !!(state.story || state.journey));
 
+  // while the story plays and nobody is touching anything, the interface steps back
+  const [still, setStill] = createSignal(false);
+  onSettled(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const wake = () => {
+      setStill(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => setStill(true), 3500);
+    };
+    const events = ["pointermove", "pointerdown", "keydown", "wheel", "focusin"] as const;
+    for (const e of events) window.addEventListener(e, wake, { passive: true });
+    wake();
+    return () => {
+      clearTimeout(timer);
+      for (const e of events) window.removeEventListener(e, wake);
+    };
+  });
+
   const begin = (mode: "story" | "explore" | "journey") => {
     setIntro(false);
     if (mode === "story") {
@@ -146,6 +164,7 @@ function Shell(props: { issues: number }) {
           "tree-expanded": state.treeExpanded,
           "panel-open": !!state.selected,
           guided: guided(),
+          immersed: still() && !!state.story && state.autoplay && !state.selected,
           "at-intro": intro()
         }
       ]}

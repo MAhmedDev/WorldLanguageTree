@@ -9,10 +9,10 @@ import { WorkCard } from "./WorkCard.tsx";
 export function ClaimMark(props: { status: ClaimStatus | undefined; evidence?: number; note?: string }) {
   const label = () => {
     const s = props.status ?? "unverified";
-    if (s === "verified") return `Independently verified${props.evidence ? ` against ${props.evidence} source${props.evidence > 1 ? "s" : ""}` : ""}${props.note ? ` · ${props.note}` : ""}`;
+    if (s === "verified") return `Checked by a separate verifier${props.evidence ? ` against ${props.evidence} page${props.evidence > 1 ? "s" : ""}` : ""}${props.note ? ` · ${props.note}` : ""}`;
     if (s === "stale") return "Changed since verification: awaiting re-check";
     if (s === "rejected") return "Rejected by the fact-checker";
-    return "Awaiting independent verification";
+    return "Awaiting verification";
   };
   return (
     <span class={["claim-mark", props.status ?? "unverified"]} title={label()} aria-label={label()}>
@@ -70,6 +70,7 @@ export function LanguagePanel() {
       style={{ "--drag": `${drag()}px` }}
       aria-label="Language details"
       aria-hidden={node() ? "false" : "true"}
+      inert={!node()}
     >
       <div class="sheet-grip" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}>
         <i />
@@ -252,7 +253,7 @@ function PanelBody(props: { node: AtlasNode }) {
             <For each={props.node.l.attestations}>
               {(a, i) => (
                 <li>
-                  <button class="att-year" onClick={() => actions.setYear(a.year)} title="Jump to this year">
+                  <button class="att-year" onClick={() => actions.scrubYear(a.year)} title="Jump to this year">
                     {formatYear(a.year, a.approx)}
                   </button>
                   <div>
@@ -325,7 +326,7 @@ function PanelBody(props: { node: AtlasNode }) {
         </summary>
         <p class="verify-summary">
           <span class={["claim-mark", page().verified === page().total ? "verified" : "unverified"]}>{page().verified === page().total ? "✓" : "•"}</span>
-          {page().verified} of {page().total} claims on this page independently verified
+          {page().verified} of {page().total} claims on this page checked by a separate verifier
         </p>
         <ol>
           <For each={page().sources}>

@@ -6,6 +6,10 @@ import { useAtlas } from "../state/atlas.tsx";
 import { aliveAt, ancestors } from "../data/model.ts";
 import { buildStyle } from "./style.ts";
 import { fontFor } from "../lib/scripts.ts";
+import { COLUMNS_MIN, RIDE_MS, cardColumn, quoteColumn } from "../story/cinematic.ts";
+import { pickSpecimen } from "../story/Specimen.tsx";
+import { speechProgress } from "../lib/narrator.ts";
+import { frameCamera, pointAlong, travelPath, type LngLat } from "./travel.ts";
 import { IconButton } from "../ui/Icon.tsx";
 
 const INTERACTIVE = ["presence-core", "presence-glow"];
@@ -14,17 +18,30 @@ const narrow = () => window.innerWidth <= 860;
 const homeZoom = () => (window.innerWidth < 500 ? 1.25 : window.innerWidth < 700 ? 1.1 : 1.9);
 maplibregl.setWorkerUrl(workerUrl);
 
+type Padding = { left: number; right: number; top: number; bottom: number };
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
+
 export function GlobeMap() {
   const { atlas, state, actions, reducedMotion, epoch } = useAtlas();
   const [map, setMap] = createSignal<maplibregl.Map | null>(null, { ownedWrite: true });
   const [zoom, setZoom] = createSignal(1.6);
   let container: HTMLDivElement | undefined;
+  let stars: HTMLDivElement | undefined;
   let stopIdle = () => {};
   let controls = { zoomIn: () => {}, zoomOut: () => {}, home: () => {} };
   /** the next camera flight also levels the globe (Recentre) */
   let levelNext = false;
   /** plain mirror: a guided mode (story or journey) owns the camera */
   let guided = false;
+  /** plain mirror: the story is open, told as one continuous shot (see story/cinematic.ts) */
+  let cinematic = false;
+  /** the reader has taken the camera: no drifting until the story next moves it */
+  let yielded = false;
+  /** arcs (indices) whose light is running */
+  let lit: number[] = [];
+  /** a camera ride along a thread, in progress */
+  let ride: { path: (t: number) => LngLat; start: number; ms: number; z0: number; z1: number; dip: number; pitch: number; bearing: number; pad0: Padding; pad1: Padding } | null = null;
 
   onSettled(() => {
     if (!container) return;
@@ -58,12 +75,20 @@ export function GlobeMap() {
       idleSince = performance.now();
     };
     m.on("dragend", released);
+    m.on("mouseup", released); // a click without a drag ends here
     m.on("touchend", released);
     m.on("moveend", (e: { originalEvent?: Event }) => {
       if (e.originalEvent) released();
     });
     m.on("zoom", () => setZoom(m.getZoom()));
-    m.on("move", () => declutter());
+    m.on("move", () => {
+      declutter();
+      // the stars lie far behind the globe: they shift a little as it turns (sine, so no seam at 180°)
+      if (stars && !reducedMotion) {
+        const c = m.getCenter();
+        stars.style.transform = `translate3d(${(-Math.sin((c.lng * Math.PI) / 180) * 46).toFixed(1)}px, ${(c.lat * 0.5).toFixed(1)}px, 0) scale(${(1 + m.getZoom() * 0.012).toFixed(3)})`;
+      }
+    });
     m.on("moveend", () => declutter(true));
 
     m.on("load", () => setMap(m));
@@ -115,7 +140,56 @@ export function GlobeMap() {
         const c = m.getCenter();
         m.jumpTo({ center: [c.lng + dt * 0.0016, c.lat] });
       }
+      if (ride) step(m, t);
+      else if (cinematic) drift(m);
+      if (!reducedMotion) runLight(m, t);
       raf = requestAnimationFrame(spin);
+    };
+    // the ride: one unbroken move, pulling back in proportion to the distance
+    const step = (m: maplibregl.Map, now: number) => {
+      const r = ride!;
+      const t = Math.min(1, Math.max(0, (now - r.start) / r.ms));
+      const e = t * t * (3 - 2 * t);
+      const pad = (k: keyof Padding) => mix(r.pad0[k], r.pad1[k], e);
+      m.jumpTo({
+        center: r.path(t),
+        zoom: mix(r.z0, r.z1, e) - r.dip * Math.sin(Math.PI * t) ** 2,
+        pitch: r.pitch * (1 - e),
+        bearing: r.bearing * (1 - e),
+        padding: { left: pad("left"), right: pad("right"), top: pad("top"), bottom: pad("bottom") }
+      });
+      if (t >= 1) ride = null;
+    };
+    // the drift: a slow push-in paced by the narrator's voice, so a pause freezes the shot too
+    let said = 0;
+    const drift = (m: maplibregl.Map) => {
+      const p = speechProgress();
+      const d = p - said;
+      said = p;
+      if (d <= 0 || d > 0.2 || reducedMotion || yielded || userActive || m.isMoving()) return;
+      const c = m.getCenter();
+      m.jumpTo({ center: [c.lng + d * 5, c.lat], zoom: m.getZoom() + d * 0.25 });
+    };
+    // light along the threads of the languages being told, from origin to destination
+    let litAt = 0;
+    let dark = true;
+    const runLight = (m: maplibregl.Map, t: number) => {
+      const on = cinematic ? lit.filter(i => aState[i].b === 1) : [];
+      if ((!on.length && dark) || t - litAt < 33) return;
+      const source = m.getSource<maplibregl.GeoJSONSource>("pulses");
+      if (!source) return;
+      litAt = t;
+      dark = !on.length;
+      const TAIL = 24;
+      const features = on.flatMap((i, n) => {
+        const head = ((t / 3600 + n * 0.37) % 1) * 1.25; // the overshoot lets the tail arrive
+        const color = atlas.colors.get(A[i].rootId) ?? "#e8c170";
+        // a molten-gold head, cooling into the family's own colour
+        return Array.from({ length: TAIL }, (_, k) => ({ at: head - k * 0.012, a: (1 - k / TAIL) ** 1.5, hot: k < 5 }))
+          .filter(p => p.at >= 0 && p.at <= 1)
+          .map(p => ({ type: "Feature" as const, properties: { color: p.hot ? "#ffe9b0" : color, a: p.a }, geometry: { type: "Point" as const, coordinates: pointAlong(A[i].coords, p.at) } }));
+      });
+      source.setData(on.length ? { type: "FeatureCollection", features } : EMPTY);
     };
     raf = requestAnimationFrame(spin);
     stopIdle = () => (idleSince = performance.now() + 60000);
@@ -123,6 +197,8 @@ export function GlobeMap() {
     m.on("movestart", (e: { originalEvent?: Event }) => {
       if (!e.originalEvent) return;
       touched();
+      ride = null;
+      yielded = true;
       actions.setAutoplay(false);
       window.dispatchEvent(new Event("globe-interact"));
     });
@@ -211,10 +287,13 @@ export function GlobeMap() {
       sel: state.selected ?? "",
       hov: state.hovered ?? "",
       on: !!(state.story || state.journey),
+      cine: !!state.story,
       ids: [...state.spotlight]
     }),
-    ({ m, sel, hov, on, ids }) => {
+    ({ m, sel, hov, on, cine, ids }) => {
       guided = on;
+      cinematic = cine;
+      lit = A.flatMap((a, i) => (ids.includes(a.languoid) ? [i] : []));
       if (!m) return;
       // guided modes spotlight their languoids; otherwise a selection lights its path to the roots
       const spot = on ? ids : sel ? [sel, ...ancestors(atlas, sel).map(a => a.l.id)] : [];
@@ -236,23 +315,36 @@ export function GlobeMap() {
       // on a phone the page is a bottom sheet, so the globe uses the space above it
       const left = dock;
       const sheet = !wide && state.selected ? (state.sheetFull ? h - 70 : h * 0.46 + 110) : 0;
-      const bottom = Math.max(sheet, isGuided ? (wide ? 330 : Math.min(h * 0.5, 420)) : wide ? 130 : 120);
+      const bottom = Math.max(sheet, isGuided ? (wide ? 330 : Math.min(h * 0.62, 420)) : wide ? 130 : 120);
+      const beat = state.story ? atlas.story?.chapters[state.story.chapter]?.beats[state.story.beat] : undefined;
+      // (a short, narrow screen has no room for it: global.css hides it there too)
+      const quoted = !!beat && !state.selected && (window.innerWidth >= COLUMNS_MIN || h > 740) && !!pickSpecimen(atlas, beat);
+      // a story step stands either side of the globe when there is room, otherwise above and below it
+      const w = window.innerWidth;
+      const columns = !!state.story && state.story.beat >= 0 && !state.selected && !dock && w >= COLUMNS_MIN;
       return {
         m: map(),
         tick: state.focusTick,
         id: state.selected,
         spot: [...state.spotlight],
         isGuided,
-        padding: { left, right: panel, top: 70, bottom }
+        inStory: !!state.story,
+        padding: columns ? { left: quoteColumn(w), right: cardColumn(w), top: 90, bottom: 160 } : { left, right: panel, top: quoted ? 255 : 70, bottom }
       };
     },
-    ({ m, tick, id, spot, isGuided, padding }) => {
+    ({ m, tick, id, spot, isGuided, inStory, padding }) => {
       if (!m) return;
       if (tick === lastTick) {
+        if (ride) {
+          ride.pad1 = padding;
+          return;
+        }
         m.easeTo({ padding, duration: reducedMotion ? 0 : 700 });
         return;
       }
       lastTick = tick;
+      ride = null;
+      yielded = false;
       const level = isGuided || levelNext ? { pitch: 0, bearing: 0 } : {};
       levelNext = false;
       const duration = reducedMotion ? 0 : isGuided ? 2800 : undefined;
@@ -265,16 +357,31 @@ export function GlobeMap() {
         return;
       }
       const pts = spot.map(s => atlas.nodes.get(s)?.point).filter((p): p is { lat: number; lng: number } => !!p);
-      if (pts.length === 1) {
-        m.flyTo({ center: [pts[0].lng, pts[0].lat], zoom: 3.3, pitch: 0, bearing: 0, padding, duration, essential: true });
-      } else if (pts.length > 1) {
-        const lngs = pts.map(p => p.lng);
-        const lats = pts.map(p => p.lat);
-        const bounds: [[number, number], [number, number]] = [
-          [Math.min(...lngs), Math.min(...lats)],
-          [Math.max(...lngs), Math.max(...lats)]
-        ];
-        m.fitBounds(bounds, { padding: { ...padding, left: padding.left + 80, right: padding.right + 80, top: padding.top + 60 }, maxZoom: 3.6, pitch: 0, bearing: 0, duration, essential: true });
+      // room for the points and their labels between the caption, the header and the docks
+      const box = m.getContainer();
+      const halfW = Math.max(90, (box.clientWidth - padding.left - padding.right) / 2 - 60);
+      const halfH = Math.max(45, (box.clientHeight - padding.top - padding.bottom) / 2 - 60);
+      const view = pts.length ? frameCamera(pts, halfW, halfH, pts.length > 1 ? 3.6 : 3.3) : null;
+      if (view && inStory && !reducedMotion) {
+        const from = m.getCenter();
+        // one language: arrive along the thread from its ancestor's homeland, if the data has one
+        const thread = spot.length === 1 ? A.find(a => a.kind === "lineage" && a.languoid === spot[0])?.coords : undefined;
+        const pad = m.getPadding();
+        m.stop();
+        ride = {
+          path: travelPath([from.lng, from.lat], view.center, thread),
+          start: performance.now(),
+          ms: RIDE_MS,
+          z0: m.getZoom(),
+          z1: view.zoom,
+          dip: Math.min(1, from.distanceTo(maplibregl.LngLat.convert(view.center)) / 8e6),
+          pitch: m.getPitch(),
+          bearing: m.getBearing(),
+          pad0: { left: pad.left ?? 0, right: pad.right ?? 0, top: pad.top ?? 0, bottom: pad.bottom ?? 0 },
+          pad1: padding
+        };
+      } else if (view) {
+        m.flyTo({ ...view, pitch: 0, bearing: 0, padding, duration, essential: true });
       } else if (isGuided) {
         // a chapter opening: pull back to see the whole world
         m.easeTo({ zoom: narrow() ? homeZoom() - 0.1 : 1.7, pitch: 0, bearing: 0, padding, duration: duration ?? 2000 });
@@ -413,6 +520,7 @@ export function GlobeMap() {
 
   return (
     <>
+      <div class="stars" ref={el => (stars = el)} aria-hidden="true" />
       <div class="globe" ref={el => (container = el)} aria-label="Globe of the world's languages" />
       <div class="globe-ctrls glass" role="group" aria-label="Globe controls">
         <IconButton icon="zoom-in" label="Zoom in" onClick={() => controls.zoomIn()} />

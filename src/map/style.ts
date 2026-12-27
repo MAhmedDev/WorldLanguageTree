@@ -65,7 +65,7 @@ export function buildStyle(atlas: Atlas): StyleSpecification {
     projection: { type: "globe" },
     sky: {
       "sky-color": "#0b1424",
-      "horizon-color": "#1d2f4d",
+      "horizon-color": "#4a3718",
       "fog-color": "#0b1424",
       "sky-horizon-blend": 0.6,
       "horizon-fog-blend": 0.5,
@@ -78,14 +78,15 @@ export function buildStyle(atlas: Atlas): StyleSpecification {
       rivers: { type: "geojson", data: "/geo/rivers.geojson" },
       graticule: { type: "geojson", data: graticule() },
       presence: { type: "geojson", data: presenceGeoJSON(atlas) },
-      arcs: { type: "geojson", data: arcsGeoJSON(atlas) }
+      arcs: { type: "geojson", data: arcsGeoJSON(atlas) },
+      pulses: { type: "geojson", data: { type: "FeatureCollection", features: [] } }
     },
     layers: [
-      { id: "ocean", type: "background", paint: { "background-color": "#08111f" } },
-      { id: "graticule", type: "line", source: "graticule", paint: { "line-color": "#6b84a8", "line-opacity": 0.07, "line-width": 0.6 } },
-      { id: "land", type: "fill", source: "land", paint: { "fill-color": "#141d2c", "fill-opacity": 1 } },
-      { id: "land-glow", type: "line", source: "land", paint: { "line-color": "#c9a96a", "line-opacity": 0.1, "line-width": 6, "line-blur": 6 } },
-      { id: "coast", type: "line", source: "land", paint: { "line-color": "#d8bd85", "line-opacity": 0.28, "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.4, 6, 1.1] } },
+      { id: "ocean", type: "background", paint: { "background-color": "#070d18" } },
+      { id: "graticule", type: "line", source: "graticule", paint: { "line-color": "#c9a96a", "line-opacity": 0.07, "line-width": 0.6 } },
+      { id: "land", type: "fill", source: "land", paint: { "fill-color": "#17191f", "fill-opacity": 1 } },
+      { id: "land-glow", type: "line", source: "land", paint: { "line-color": "#d9a94e", "line-opacity": 0.17, "line-width": 6, "line-blur": 6 } },
+      { id: "coast", type: "line", source: "land", paint: { "line-color": "#efcd85", "line-opacity": 0.46, "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.4, 6, 1.1] } },
       { id: "lakes", type: "fill", source: "lakes", paint: { "fill-color": "#0a1424" } },
       { id: "rivers", type: "line", source: "rivers", paint: { "line-color": "#5d86a8", "line-opacity": ["interpolate", ["linear"], ["zoom"], 1, 0.12, 5, 0.35], "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.3, 6, 1.2] } },
 
@@ -112,6 +113,20 @@ export function buildStyle(atlas: Atlas): StyleSpecification {
           "line-width": ["interpolate", ["linear"], ["zoom"], 1, ["case", sel, 2.2, 0.7], 6, ["case", sel, 3.2, 1.6]],
           "line-dasharray": [1, 0],
           "line-opacity": ["case", ["!", born], 0, receded, 0.06, sel, 0.95, focused, 0.95, ["interpolate", ["linear"], age, 0, 0.9, 200, 0.35, 1500, 0.18]]
+        }
+      },
+
+      // light running along the spotlighted threads (moved by GlobeMap)
+      {
+        id: "pulses",
+        type: "circle",
+        source: "pulses",
+        paint: {
+          "circle-color": ["get", "color"],
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, ["*", 3, ["get", "a"]], 6, ["*", 8, ["get", "a"]]],
+          "circle-blur": 0.6,
+          "circle-opacity": ["get", "a"],
+          "circle-pitch-alignment": "map"
         }
       },
 
