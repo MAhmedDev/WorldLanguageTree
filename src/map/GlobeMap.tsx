@@ -11,6 +11,7 @@ import { isFinale } from "../story/finale.ts";
 import { pickSpecimen } from "../story/Specimen.tsx";
 import { speechProgress } from "../lib/narrator.ts";
 import { frameCamera, outlineRadius, pointAlong, travelPath, type LngLat } from "./travel.ts";
+import { isLoading, reveal } from "../lib/loader.ts";
 import { IconButton } from "../ui/Icon.tsx";
 
 const INTERACTIVE = ["presence-core", "presence-glow"];
@@ -111,6 +112,8 @@ export function GlobeMap() {
     m.on("moveend", () => declutter(true));
 
     m.on("load", () => setMap(m));
+    // idle = every coastline and light is drawn: only now is the globe worth showing
+    m.once("idle", () => void reveal().then(() => (idleSince = performance.now())));
 
     // fingers are broad: a tap picks the nearest point within reach that exists at this moment
     const coarse = matchMedia("(pointer: coarse)").matches;
@@ -155,7 +158,7 @@ export function GlobeMap() {
     const spin = (t: number) => {
       const dt = t - last;
       last = t;
-      if (!reducedMotion && (finale ? !yielded && !m.isMoving() : !guided && !userActive && !m.isMoving() && t - idleSince > 4000 && m.getZoom() < 3)) {
+      if (!reducedMotion && !isLoading() && (finale ? !yielded && !m.isMoving() : !guided && !userActive && !m.isMoving() && t - idleSince > 4000 && m.getZoom() < 3)) {
         const c = m.getCenter();
         m.jumpTo({ center: [c.lng + dt * (finale ? 0.006 : 0.0016), c.lat] });
       }

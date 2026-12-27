@@ -12,6 +12,7 @@ import { StoryMode, storyBack, storyGo, storyNext, storyPlayPause } from "./stor
 import { About } from "./pages/About.tsx";
 import { Settings } from "./ui/Settings.tsx";
 import { chime, setAmbientAge, setAmbientVolume, startAmbient, stopAmbient } from "./lib/sound.ts";
+import { isLoading, reveal } from "./lib/loader.ts";
 import { ageLight } from "./story/cinematic.ts";
 import { tweenYear } from "./lib/tween.ts";
 
@@ -21,14 +22,10 @@ export function App() {
   const data = createMemo(() => loadAtlas());
   return (
     <Errored
-      fallback={(err, reset) => (
-        <div class="splash">
-          <p>The atlas could not load: {String(err())}</p>
-          <button onClick={reset}>Try again</button>
-        </div>
-      )}
+      fallback={(err, reset) => <LoadFailed error={err()} retry={reset} />}
     >
-      <Loading fallback={<Splash />}>
+      {/* the loader in index.html covers this wait */}
+      <Loading fallback={null}>
         {/* Show reads the async value in a tracked scope, so the context provider below only ever sees resolved data */}
         <Show when={data()} keyed>
           {d => <AtlasRoot data={d} />}
@@ -38,11 +35,12 @@ export function App() {
   );
 }
 
-function Splash() {
+function LoadFailed(props: { error: unknown; retry: () => void }) {
+  onSettled(() => void reveal());
   return (
     <div class="splash">
-      <div class="splash-mark" />
-      <p>Gathering the world's languages…</p>
+      <p>The atlas could not load: {String(props.error)}</p>
+      <button onClick={() => props.retry()}>Try again</button>
     </div>
   );
 }
@@ -69,6 +67,7 @@ function Shell(props: { issues: number }) {
   // keyboard shortcuts
   onSettled(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isLoading()) return;
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
       if (e.key === "/" && !typing) {
         searchInput?.focus();

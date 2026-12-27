@@ -107,21 +107,6 @@ kbd {
   color: var(--muted);
   background: radial-gradient(ellipse at center, #0c1628 0%, var(--space) 70%);
 }
-.splash-mark {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1px solid var(--gold);
-  box-shadow: 0 0 40px rgba(232, 193, 112, 0.5);
-  animation: breathe 2.4s ease-in-out infinite;
-}
-@keyframes breathe {
-  50% {
-    transform: scale(1.18);
-    opacity: 0.6;
-  }
-}
-
 /* ---------- stage ---------- */
 .app {
   position: fixed;
@@ -2946,5 +2931,32 @@ kbd {
   }
   .app.immersed .card-close {
     opacity: 0;
+  }
+}
+
+/* the opening: hidden behind the loader (index.html), then the globe swells in and the title follows */
+.globe,
+.stars {
+  transition: opacity 1.6s ease, scale 2.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-loading] .globe,
+html[data-loading] .stars {
+  opacity: 0;
+  scale: 0.93;
+}
+/* the title's own entrance waits for the curtain */
+html[data-loading] .intro-inner * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-loading] .globe,
+  html[data-loading] .stars {
+    scale: none;
+  }
+}
+/* on wide screens the title lies across the globe: no labels behind it */
+@media (min-width: 861px) {
+  .app.at-intro .map-label {
+    visibility: hidden;
   }
 }
